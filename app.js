@@ -21,8 +21,10 @@ const els = {
   soundToggle: $("soundToggle"),
   soundIcon: $("soundIcon"),
   interests: $("interestsInput"),
-  ageCheck: $("ageCheck"),
-  ageLabel: $("ageCheckLabel"),
+  interestsToggle: $("interestsToggle"),
+  interestsWrap: $("interestsWrap"),
+  themeToggle: $("themeToggle"),
+  themeIcon: $("themeIcon"),
   startBtn: $("startBtn"),
   startNote: $("startNote"),
   statusText: $("statusText"),
@@ -39,9 +41,7 @@ const els = {
   reportBtn: $("reportBtn"),
   blockBtn: $("blockBtn"),
   brandHome: $("brandHome"),
-  year: $("year"),
 };
-els.year.textContent = new Date().getFullYear();
 
 /* ---------------- State ---------------- */
 let ws = null;
@@ -68,6 +68,28 @@ function paintSound() {
   els.soundToggle.setAttribute("aria-pressed", String(soundOn));
 }
 paintSound();
+
+/* Theme preference (stored only on this device) */
+let theme = localStorage.getItem("stranmeet-theme") === "light" ? "light" : "dark";
+function paintTheme() {
+  document.documentElement.dataset.theme = theme;
+  els.themeIcon.textContent = theme === "light" ? "🌙" : "☀️";
+  els.themeToggle.setAttribute("aria-label", theme === "light" ? "Switch to dark mode" : "Switch to light mode");
+}
+paintTheme();
+els.themeToggle.addEventListener("click", () => {
+  theme = theme === "light" ? "dark" : "light";
+  localStorage.setItem("stranmeet-theme", theme);
+  paintTheme();
+});
+
+/* Interests field stays hidden until asked for, keeping the home card clean */
+els.interestsToggle.addEventListener("click", () => {
+  const opening = els.interestsWrap.classList.contains("hidden");
+  els.interestsWrap.classList.toggle("hidden", !opening);
+  els.interestsToggle.textContent = opening ? "− Hide interests" : "+ Add interests (optional)";
+  if (opening) els.interests.focus();
+});
 
 els.soundToggle.addEventListener("click", () => {
   soundOn = !soundOn;
@@ -117,7 +139,10 @@ function setStatus(text, mode) {
 
 function setOnline(count) {
   if (typeof count === "number" && count >= 0) {
-    els.onlineCount.textContent = count === 1 ? "1 online" : count + " online";
+    els.onlineCount.innerHTML = "";
+    const num = document.createElement("strong");
+    num.textContent = count.toLocaleString("en-US");
+    els.onlineCount.append(num, document.createTextNode(count === 1 ? " stranger online now" : " strangers online now"));
     els.onlineDot.classList.add("live");
   }
 }
@@ -350,25 +375,9 @@ window.addEventListener("beforeunload", () => {
 
 /* ---------------- Buttons ---------------- */
 els.startBtn.addEventListener("click", () => {
-  if (!els.ageCheck.checked) {
-    els.ageLabel.classList.remove("attention");
-    void els.ageLabel.offsetWidth; // restart the shake animation
-    els.ageLabel.classList.add("attention");
-    els.startNote.textContent = "Please confirm you are 18+ and agree to the guidelines first.";
-    els.ageCheck.focus();
-    return;
-  }
   els.startNote.textContent = "";
-  els.ageLabel.classList.remove("attention");
   playBeep(); // also unlocks audio on mobile browsers
   beginSearch(true);
-});
-
-els.ageCheck.addEventListener("change", () => {
-  if (els.ageCheck.checked) {
-    els.ageLabel.classList.remove("attention");
-    els.startNote.textContent = "";
-  }
 });
 
 els.interests.addEventListener("keydown", (e) => {
@@ -493,12 +502,16 @@ els.messageInput.addEventListener("input", () => {
 /* ---------------- Terms / Privacy dialogs ---------------- */
 const termsDialog = $("termsDialog");
 const privacyDialog = $("privacyDialog");
+const aboutDialog = $("aboutDialog");
+const helpDialog = $("helpDialog");
 $("termsLink").addEventListener("click", () => termsDialog.showModal());
 $("privacyLink").addEventListener("click", () => privacyDialog.showModal());
+$("aboutLink").addEventListener("click", () => aboutDialog.showModal());
+$("helpLink").addEventListener("click", () => helpDialog.showModal());
 document.querySelectorAll("[data-close-dialog]").forEach((btn) => {
   btn.addEventListener("click", () => btn.closest("dialog").close());
 });
-[termsDialog, privacyDialog].forEach((dialog) => {
+[termsDialog, privacyDialog, aboutDialog, helpDialog].forEach((dialog) => {
   dialog.addEventListener("click", (e) => {
     if (e.target === dialog) dialog.close();
   });
