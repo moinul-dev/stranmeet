@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StranMeet — Talk to Strangers Worldwide, 100% Anonymous</title>
+  <meta name="description" content="StranMeet connects you instantly with a random stranger from anywhere in the world. No sign-up, no profile, no chat history. Just start chatting." />
+  <meta name="keywords" content="talk to strangers, anonymous chat, random chat, stranger chat, omegle alternative, chat with strangers worldwide" />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#0b0f0d" />
+
+  <!-- Social sharing preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="StranMeet — Talk to Strangers Worldwide" />
+  <meta property="og:description" content="Instant, anonymous 1-on-1 text chat with people from all over the world. No sign-up needed." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="StranMeet — Talk to Strangers Worldwide" />
+  <meta name="twitter:description" content="Instant, anonymous 1-on-1 text chat with people from all over the world. No sign-up needed." />
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0f0d'/%3E%3Cpath d='M14 18h36v24H30l-10 9v-9h-6z' fill='%237cffb2'/%3E%3Ccircle cx='25' cy='30' r='3' fill='%230b0f0d'/%3E%3Ccircle cx='34' cy='30' r='3' fill='%230b0f0d'/%3E%3Ccircle cx='43' cy='30' r='3' fill='%230b0f0d'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#" id="brandHome" aria-label="StranMeet home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="30" height="30"><rect width="64" height="64" rx="16" fill="#7cffb2"/><path d="M14 18h36v24H30l-10 9v-9h-6z" fill="#0b0f0d"/><circle cx="25" cy="30" r="3" fill="#7cffb2"/><circle cx="34" cy="30" r="3" fill="#7cffb2"/><circle cx="43" cy="30" r="3" fill="#7cffb2"/></svg>
+      </span>
+      <span class="brand-name">Stran<span>Meet</span></span>
+    </a>
+
+    <div class="topbar-right">
+      <div class="online-pill" title="People online right now">
+        <span class="online-dot" id="onlineDot"></span>
+        <span id="onlineCount">Connecting…</span>
+      </div>
+      <button class="icon-btn" id="soundToggle" type="button" aria-pressed="true" title="Message sound on/off">
+        <span id="soundIcon">🔊</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- ============ LANDING SCREEN ============ -->
+    <section id="landingScreen" class="landing">
+      <div class="hero-card">
+        <p class="eyebrow">No sign-up · No profile · No history</p>
+        <h1>Talk to strangers<br />worldwide. <span class="accent">100% Anonymous.</span></h1>
+        <p class="subtitle">
+          One click connects you with a random person somewhere on Earth.
+          Say hello, share a story, then hop to the next stranger whenever you like.
+        </p>
+
+        <label class="field-label" for="interestsInput">Your interests <span class="optional">(optional)</span></label>
+        <input
+          id="interestsInput"
+          class="text-input"
+          type="text"
+          maxlength="120"
+          autocomplete="off"
+          placeholder="gaming, music, movies"
+        />
+        <p class="field-hint">We first try to match you with someone who shares an interest. If nobody matches, you get a random stranger.</p>
+
+        <label class="age-check" id="ageCheckLabel">
+          <input type="checkbox" id="ageCheck" />
+          <span>I am 18 or older and I agree to the community guidelines below.</span>
+        </label>
+
+        <button id="startBtn" class="start-btn" type="button">Start Chat →</button>
+        <p class="start-note" id="startNote" role="status"></p>
+      </div>
+
+      <div class="feature-row">
+        <div class="feature-card">
+          <div class="feature-icon">🕶️</div>
+          <h2>Truly anonymous</h2>
+          <p>No account, no name, no photo. Your chat partner never sees who you are.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">⚡</div>
+          <h2>Instant matching</h2>
+          <p>Real-time connection in seconds, from any country, on phone or computer.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🧹</div>
+          <h2>Nothing is saved</h2>
+          <p>Chats are never stored in a database. When the chat ends, it is gone.</p>
+        </div>
+      </div>
+
+      <div class="guidelines-card">
+        <h2>Community guidelines</h2>
+        <ul>
+          <li>Be respectful. Harassment, hate speech and threats are not allowed.</li>
+          <li>18+ recommended. Never share personal information — no phone numbers, addresses, passwords or social accounts.</li>
+          <li>No spam, advertising or links to scams.</li>
+          <li>Feeling uncomfortable? Press <strong>Report</strong> or <strong>Block &amp; Next</strong> and you will be moved to a new stranger instantly.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ CHAT SCREEN ============ -->
+    <section id="chatScreen" class="chat-screen hidden" aria-label="Chat">
+      <div class="chat-card">
+        <div class="chat-statusbar">
+          <div class="status-left">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText" role="status" aria-live="polite">Looking for a stranger…</span>
+          </div>
+          <div class="status-actions">
+            <button id="reportBtn" class="small-btn danger-outline" type="button" disabled>Report</button>
+            <button id="blockBtn" class="small-btn danger-outline" type="button" disabled>Block &amp; Next</button>
+          </div>
+        </div>
+
+        <div id="messages" class="messages" aria-live="polite"></div>
+
+        <div id="typingRow" class="typing-row hidden">
+          <span class="typing-dots"><span></span><span></span><span></span></span>
+          Stranger is typing…
+        </div>
+
+        <div id="findNewRow" class="find-new-row hidden">
+          <button id="findNewBtn" class="start-btn small" type="button">Find a new stranger →</button>
+        </div>
+
+        <form id="composer" class="composer" autocomplete="off">
+          <button id="stopBtn" class="control-btn stop" type="button" title="Stop this chat">Stop</button>
+          <button id="nextBtn" class="control-btn next" type="button" title="Next stranger (or press Esc twice)">Next ⏭</button>
+          <input
+            id="messageInput"
+            class="message-input"
+            type="text"
+            maxlength="1000"
+            placeholder="Type a message…"
+            aria-label="Type a message"
+            disabled
+          />
+          <button id="sendBtn" class="control-btn send" type="submit" disabled>Send</button>
+        </form>
+        <p class="chat-hint">Tip: press <kbd>Esc</kbd> twice to jump to the next stranger.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© <span id="year"></span> StranMeet</span>
+    <span class="footer-sep">·</span>
+    <button class="footer-link" id="termsLink" type="button">Terms</button>
+    <span class="footer-sep">·</span>
+    <button class="footer-link" id="privacyLink" type="button">Privacy</button>
+  </footer>
+
+  <!-- ============ TERMS DIALOG ============ -->
+  <dialog id="termsDialog" class="modal">
+    <h2>Terms of use</h2>
+    <p>StranMeet is a free, anonymous text chat that pairs you with a random stranger. By using it you agree that:</p>
+    <ul>
+      <li>You are 18 years or older.</li>
+      <li>You will not harass, threaten, spam or advertise.</li>
+      <li>You will not share personal information about yourself or anyone else.</li>
+      <li>You understand you are talking to unmoderated strangers and you chat at your own risk.</li>
+      <li>We may disconnect or block connections that break these rules.</li>
+    </ul>
+    <button class="start-btn small" data-close-dialog type="button">I understand</button>
+  </dialog>
+
+  <!-- ============ PRIVACY DIALOG ============ -->
+  <dialog id="privacyDialog" class="modal">
+    <h2>Privacy</h2>
+    <ul>
+      <li>No account is created and no profile is stored.</li>
+      <li>Messages are relayed in real time and are <strong>not saved</strong> in any database.</li>
+      <li>Your chat partner cannot see your name, location or IP address.</li>
+      <li>Like every website, our hosting provider (Cloudflare) processes technical connection data such as IP addresses to deliver and protect the service.</li>
+      <li>Please never share personal information in chat — the other person could copy anything you type.</li>
+    </ul>
+    <button class="start-btn small" data-close-dialog type="button">Close</button>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

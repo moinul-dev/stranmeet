@@ -1,0 +1,508 @@
+"use strict";
+/* ============================================================
+   StranMeet frontend
+   ------------------------------------------------------------
+   IMPORTANT: after deploying the Worker (Step 3 in the guide),
+   check that the address below matches YOUR Worker address.
+   Example: wss://stranmeet-api.your-subdomain.workers.dev/ws
+   ============================================================ */
+const WS_URL =
+  location.hostname === "localhost" || location.hostname === "127.0.0.1"
+    ? "ws://127.0.0.1:8787/ws"
+    : "wss://stranmeet-api.moinulislammohabbat723.workers.dev/ws";
+
+/* ---------------- DOM helpers ---------------- */
+const $ = (id) => document.getElementById(id);
+const els = {
+  landing: $("landingScreen"),
+  chat: $("chatScreen"),
+  onlineCount: $("onlineCount"),
+  onlineDot: $("onlineDot"),
+  soundToggle: $("soundToggle"),
+  soundIcon: $("soundIcon"),
+  interests: $("interestsInput"),
+  ageCheck: $("ageCheck"),
+  ageLabel: $("ageCheckLabel"),
+  startBtn: $("startBtn"),
+  startNote: $("startNote"),
+  statusText: $("statusText"),
+  statusDot: $("statusDot"),
+  messages: $("messages"),
+  typingRow: $("typingRow"),
+  findNewRow: $("findNewRow"),
+  findNewBtn: $("findNewBtn"),
+  composer: $("composer"),
+  messageInput: $("messageInput"),
+  sendBtn: $("sendBtn"),
+  nextBtn: $("nextBtn"),
+  stopBtn: $("stopBtn"),
+  reportBtn: $("reportBtn"),
+  blockBtn: $("blockBtn"),
+  brandHome: $("brandHome"),
+  year: $("year"),
+};
+els.year.textContent = new Date().getFullYear();
+
+/* ---------------- State ---------------- */
+let ws = null;
+let wsReady = false;
+let pendingSearch = false;   // user pressed Start before the socket opened
+let inChat = false;          // matched with a stranger right now
+let searching = false;
+let reconnectDelay = 2000;
+let reconnectTimer = null;
+let heartbeatTimer = null;
+let widenTimer = null;       // after 7s, accept any stranger (not only interest matches)
+let typingHideTimer = null;
+let lastTypingSent = 0;
+let lastEscAt = 0;
+let reportArmed = false;
+let reportArmTimer = null;
+const originalTitle = document.title;
+
+/* Sound preference (only thing stored, and only on this device) */
+let soundOn = localStorage.getItem("stranmeet-sound") !== "off";
+let audioCtx = null;
+function paintSound() {
+  els.soundIcon.textContent = soundOn ? "🔊" : "🔇";
+  els.soundToggle.setAttribute("aria-pressed", String(soundOn));
+}
+paintSound();
+
+els.soundToggle.addEventListener("click", () => {
+  soundOn = !soundOn;
+  localStorage.setItem("stranmeet-sound", soundOn ? "on" : "off");
+  paintSound();
+  if (soundOn) playBeep();
+});
+
+function playBeep() {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const t = audioCtx.currentTime;
+    [880, 1174].forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, t + i * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.12, t + i * 0.12 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.12 + 0.16);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(t + i * 0.12);
+      osc.stop(t + i * 0.12 + 0.18);
+    });
+  } catch (_) { /* sound is optional */ }
+}
+
+/* ---------------- Small utilities ---------------- */
+function parseInterests() {
+  return els.interests.value
+    .split(",")
+    .map((s) => s.trim().toLowerCase().replace(/\s+/g, " ").slice(0, 24))
+    .filter(Boolean)
+    .slice(0, 5);
+}
+
+function scrollToBottom() {
+  els.messages.scrollTop = els.messages.scrollHeight;
+}
+
+function setStatus(text, mode) {
+  els.statusText.textContent = text;
+  els.statusDot.className = "status-dot" + (mode ? " " + mode : "");
+}
+
+function setOnline(count) {
+  if (typeof count === "number" && count >= 0) {
+    els.onlineCount.textContent = count === 1 ? "1 online" : count + " online";
+    els.onlineDot.classList.add("live");
+  }
+}
+
+function addSystem(text, kind) {
+  const div = document.createElement("div");
+  div.className = "system-msg" + (kind ? " " + kind : "");
+  div.textContent = text;
+  els.messages.appendChild(div);
+  scrollToBottom();
+}
+
+function addBubble(who, text) {
+  const row = document.createElement("div");
+  row.className = "msg-row " + who;
+  const label = document.createElement("div");
+  label.className = "msg-label";
+  label.textContent = who === "you" ? "You" : "Stranger";
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = text; // textContent = no HTML injection possible
+  row.append(label, bubble);
+  els.messages.appendChild(row);
+  scrollToBottom();
+}
+
+function setComposerEnabled(enabled) {
+  els.messageInput.disabled = !enabled;
+  els.sendBtn.disabled = !enabled;
+  els.reportBtn.disabled = !enabled;
+  els.blockBtn.disabled = !enabled;
+  if (enabled) els.messageInput.focus();
+}
+
+function hideTyping() {
+  els.typingRow.classList.add("hidden");
+  clearTimeout(typingHideTimer);
+}
+
+function showTyping() {
+  els.typingRow.classList.remove("hidden");
+  scrollToBottom();
+  clearTimeout(typingHideTimer);
+  typingHideTimer = setTimeout(hideTyping, 2600);
+}
+
+function send(obj) {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify(obj));
+    return true;
+  }
+  return false;
+}
+
+/* ---------------- Screen switching ---------------- */
+function showChat() {
+  els.landing.classList.add("hidden");
+  els.chat.classList.remove("hidden");
+}
+function showLanding() {
+  els.chat.classList.add("hidden");
+  els.landing.classList.remove("hidden");
+}
+
+/* ---------------- Chat flow ---------------- */
+function beginSearch(clearChat, serverAlreadySearching) {
+  showChat();
+  if (clearChat) els.messages.innerHTML = "";
+  els.findNewRow.classList.add("hidden");
+  hideTyping();
+  inChat = false;
+  searching = true;
+  setComposerEnabled(false);
+  setStatus("Looking for a stranger…");
+  addSystem("Looking for a stranger…");
+
+  if (!wsReady) {
+    pendingSearch = true;
+    connect();
+    return;
+  }
+  // After Next / Report / Block the server already put us back in
+  // the queue, so sending "search" again would break a fresh match.
+  if (!serverAlreadySearching) {
+    send({ type: "search", interests: parseInterests() });
+  }
+
+  // Interest match first; after 7 seconds accept anyone.
+  clearTimeout(widenTimer);
+  widenTimer = setTimeout(() => {
+    if (searching) send({ type: "widen" });
+  }, 7000);
+}
+
+function onMatched(commonInterests) {
+  searching = false;
+  inChat = true;
+  clearTimeout(widenTimer);
+  hideTyping();
+  els.findNewRow.classList.add("hidden");
+  setStatus("Connected to a stranger!", "connected");
+  if (commonInterests && commonInterests.length) {
+    addSystem("Connected! You both like: " + commonInterests.join(", ") + " 🎉 Say hi!", "good");
+  } else {
+    addSystem("Connected to a stranger! Say hi 👋", "good");
+  }
+  setComposerEnabled(true);
+  playBeep();
+}
+
+function onChatEnded(message, kind) {
+  const wasActive = inChat || searching;
+  inChat = false;
+  searching = false;
+  clearTimeout(widenTimer);
+  hideTyping();
+  setComposerEnabled(false);
+  setStatus("Chat ended", "ended");
+  if (wasActive && message) addSystem(message, kind || "bad");
+  els.findNewRow.classList.remove("hidden");
+}
+
+/* ---------------- WebSocket connection ---------------- */
+function connect() {
+  if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+
+  try {
+    ws = new WebSocket(WS_URL);
+  } catch (_) {
+    scheduleReconnect();
+    return;
+  }
+
+  ws.addEventListener("open", () => {
+    wsReady = true;
+    reconnectDelay = 2000;
+    clearInterval(heartbeatTimer);
+    // "ping" is answered by Cloudflare automatically (hibernation-friendly)
+    heartbeatTimer = setInterval(() => {
+      if (ws && ws.readyState === WebSocket.OPEN) ws.send("ping");
+    }, 30000);
+
+    if (pendingSearch) {
+      pendingSearch = false;
+      send({ type: "search", interests: parseInterests() });
+      clearTimeout(widenTimer);
+      widenTimer = setTimeout(() => {
+        if (searching) send({ type: "widen" });
+      }, 7000);
+    }
+  });
+
+  ws.addEventListener("message", (event) => {
+    if (event.data === "pong") return;
+    let data;
+    try { data = JSON.parse(event.data); } catch (_) { return; }
+
+    switch (data.type) {
+      case "welcome":
+      case "online":
+        setOnline(data.online);
+        break;
+      case "searching":
+        setOnline(data.online);
+        break;
+      case "matched":
+        setOnline(data.online);
+        onMatched(data.commonInterests);
+        break;
+      case "message":
+        hideTyping();
+        addBubble("stranger", data.text);
+        playBeep();
+        if (document.hidden) document.title = "(1) New message — StranMeet";
+        break;
+      case "typing":
+        if (inChat) showTyping();
+        break;
+      case "partner_disconnected":
+        onChatEnded("Stranger has disconnected.");
+        break;
+      case "chat_ended":
+        onChatEnded("This chat has ended.");
+        break;
+      case "stopped":
+        onChatEnded("You stopped the chat.", "");
+        break;
+      case "notice":
+        addSystem(data.text, "bad");
+        break;
+      case "error":
+        addSystem(data.text || "Something went wrong.", "bad");
+        break;
+    }
+  });
+
+  ws.addEventListener("close", () => {
+    wsReady = false;
+    clearInterval(heartbeatTimer);
+    els.onlineDot.classList.remove("live");
+    if (inChat || searching) {
+      onChatEnded("Connection lost. Reconnecting…");
+    } else if (!els.chat.classList.contains("hidden")) {
+      setStatus("Reconnecting…", "ended");
+    } else {
+      els.onlineCount.textContent = "Reconnecting…";
+    }
+    scheduleReconnect();
+  });
+
+  ws.addEventListener("error", () => {
+    try { ws.close(); } catch (_) { /* already closed */ }
+  });
+}
+
+function scheduleReconnect() {
+  clearTimeout(reconnectTimer);
+  reconnectTimer = setTimeout(() => {
+    connect();
+    reconnectDelay = Math.min(reconnectDelay * 1.8, 20000);
+  }, reconnectDelay);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) document.title = originalTitle;
+});
+window.addEventListener("beforeunload", () => {
+  try { if (ws) ws.close(); } catch (_) { /* ignore */ }
+});
+
+/* ---------------- Buttons ---------------- */
+els.startBtn.addEventListener("click", () => {
+  if (!els.ageCheck.checked) {
+    els.ageLabel.classList.remove("attention");
+    void els.ageLabel.offsetWidth; // restart the shake animation
+    els.ageLabel.classList.add("attention");
+    els.startNote.textContent = "Please confirm you are 18+ and agree to the guidelines first.";
+    els.ageCheck.focus();
+    return;
+  }
+  els.startNote.textContent = "";
+  els.ageLabel.classList.remove("attention");
+  playBeep(); // also unlocks audio on mobile browsers
+  beginSearch(true);
+});
+
+els.ageCheck.addEventListener("change", () => {
+  if (els.ageCheck.checked) {
+    els.ageLabel.classList.remove("attention");
+    els.startNote.textContent = "";
+  }
+});
+
+els.interests.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") els.startBtn.click();
+});
+
+els.nextBtn.addEventListener("click", () => {
+  if (!inChat && !searching) { beginSearch(true); return; }
+  send({ type: "next" });
+  beginSearch(true, true);
+});
+
+els.stopBtn.addEventListener("click", () => {
+  if (inChat || searching) {
+    send({ type: "stop" });
+    onChatEnded("You stopped the chat.", "");
+  } else {
+    showLanding();
+  }
+});
+
+els.findNewBtn.addEventListener("click", () => beginSearch(true));
+
+els.brandHome.addEventListener("click", (e) => {
+  e.preventDefault();
+  if (inChat || searching) send({ type: "stop" });
+  inChat = false;
+  searching = false;
+  clearTimeout(widenTimer);
+  showLanding();
+});
+
+/* Report needs a second click to confirm (prevents accidents) */
+els.reportBtn.addEventListener("click", () => {
+  if (!inChat) return;
+  if (!reportArmed) {
+    reportArmed = true;
+    els.reportBtn.textContent = "Confirm report?";
+    els.reportBtn.classList.add("confirming");
+    reportArmTimer = setTimeout(resetReportBtn, 3500);
+    return;
+  }
+  resetReportBtn();
+  send({ type: "report" });
+  addSystem("Thanks — that stranger was reported and disconnected.", "good");
+  beginSearch(false, true);
+});
+function resetReportBtn() {
+  reportArmed = false;
+  clearTimeout(reportArmTimer);
+  els.reportBtn.textContent = "Report";
+  els.reportBtn.classList.remove("confirming");
+}
+
+els.blockBtn.addEventListener("click", () => {
+  if (!inChat) return;
+  send({ type: "block" });
+  addSystem("Blocked. Finding you a new stranger…", "good");
+  beginSearch(false, true);
+});
+
+/* Esc twice = next stranger (Omegle-style) */
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if (els.chat.classList.contains("hidden")) return;
+  const now = Date.now();
+  if (now - lastEscAt < 900) {
+    lastEscAt = 0;
+    els.nextBtn.click();
+  } else {
+    lastEscAt = now;
+    if (inChat) setStatus("Press Esc again for the next stranger", "connected");
+    setTimeout(() => {
+      if (inChat) setStatus("Connected to a stranger!", "connected");
+    }, 1200);
+  }
+});
+
+/* ---------------- Sending messages (with anti-spam limits) ---------------- */
+const sendTimes = [];
+let lastSentText = "";
+let lastSentAt = 0;
+
+els.composer.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = els.messageInput.value.trim().slice(0, 1000);
+  if (!text || !inChat) return;
+
+  const now = Date.now();
+  while (sendTimes.length && now - sendTimes[0] > 5000) sendTimes.shift();
+  if (sendTimes.length >= 6) {
+    addSystem("You are sending messages too fast. Please slow down.", "bad");
+    return;
+  }
+  if (text === lastSentText && now - lastSentAt < 3000) {
+    addSystem("Please do not repeat the same message.", "bad");
+    return;
+  }
+
+  if (send({ type: "message", text })) {
+    sendTimes.push(now);
+    lastSentText = text;
+    lastSentAt = now;
+    addBubble("you", text);
+    els.messageInput.value = "";
+    els.messageInput.focus();
+  } else {
+    addSystem("Connection lost. Reconnecting…", "bad");
+  }
+});
+
+/* Typing indicator (sent at most once every 1.5 seconds) */
+els.messageInput.addEventListener("input", () => {
+  if (!inChat) return;
+  const now = Date.now();
+  if (now - lastTypingSent > 1500) {
+    lastTypingSent = now;
+    send({ type: "typing" });
+  }
+});
+
+/* ---------------- Terms / Privacy dialogs ---------------- */
+const termsDialog = $("termsDialog");
+const privacyDialog = $("privacyDialog");
+$("termsLink").addEventListener("click", () => termsDialog.showModal());
+$("privacyLink").addEventListener("click", () => privacyDialog.showModal());
+document.querySelectorAll("[data-close-dialog]").forEach((btn) => {
+  btn.addEventListener("click", () => btn.closest("dialog").close());
+});
+[termsDialog, privacyDialog].forEach((dialog) => {
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+});
+
+/* ---------------- Start ---------------- */
+connect(); // connect immediately so the online counter is live

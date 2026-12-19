@@ -1,0 +1,18 @@
+# StranMeet backend configuration for Cloudflare Workers (FREE tier)
+# The "name" below becomes part of your Worker address:
+#   https://stranmeet-api.<your-subdomain>.workers.dev
+name = "stranmeet-api"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+# Durable Object binding: the Worker code uses env.MATCHMAKER
+[[durable_objects.bindings]]
+name = "MATCHMAKER"
+class_name = "Matchmaker"
+
+# IMPORTANT for the FREE plan: new_sqlite_classes (SQLite-backed
+# Durable Objects are the only kind allowed on the free tier).
+# Do NOT change this to new_classes.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Matchmaker"]
