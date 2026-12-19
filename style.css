@@ -72,7 +72,9 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 52px 16px 26px;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: 24px 16px 18px;
 }
 
 .card {
@@ -81,7 +83,7 @@ body {
   background: var(--card);
   border-radius: 30px;
   box-shadow: var(--shadow);
-  padding: 40px 40px 34px;
+  padding: 28px 38px 24px;
   animation: rise 0.45s ease both;
   transition: background-color 0.25s ease;
 }
@@ -91,23 +93,24 @@ body {
 }
 
 /* ---------- Landing ---------- */
-.brand-block { margin-bottom: 28px; text-align: center; }
+.brand-block { margin-bottom: 16px; text-align: center; }
+.logo-mark { width: 52px; height: auto; }
 .wordmark {
   margin-top: 7px;
-  font-size: 1.35rem;
+  font-size: 1.2rem;
   font-weight: 850;
   color: var(--text);
   letter-spacing: 0.01em;
 }
 
 .landing h1 {
-  font-size: clamp(2.15rem, 9vw, 2.75rem);
+  font-size: clamp(1.95rem, 8vw, 2.45rem);
   font-weight: 850;
   line-height: 1.1;
   letter-spacing: -0.025em;
 }
 .sub {
-  margin-top: 14px;
+  margin-top: 10px;
   font-size: 1.1rem;
   color: var(--muted);
 }
@@ -117,7 +120,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 9px;
-  margin: 34px 0 20px;
+  margin: 20px 0 16px;
   font-size: 1rem;
   color: var(--muted);
 }
@@ -149,7 +152,7 @@ body {
   flex: 1;
   display: grid;
   place-items: center;
-  height: 60px;
+  height: 54px;
   border-radius: 999px;
   background: linear-gradient(180deg, var(--accent-strong), var(--accent));
   color: var(--on-accent);
@@ -178,7 +181,7 @@ body {
   align-items: center;
   gap: 6px;
   width: fit-content;
-  margin: 14px auto 0;
+  margin: 12px auto 0;
   padding: 7px 16px;
   border-radius: 999px;
   background: var(--badge-bg);
@@ -193,7 +196,7 @@ body {
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px 20px;
-  margin-top: 22px;
+  margin-top: 15px;
   font-size: 0.9rem;
   color: var(--text);
 }
@@ -201,7 +204,7 @@ body {
 
 .interests-toggle {
   display: block;
-  margin: 24px auto 0;
+  margin: 15px auto 0;
   border: none;
   background: none;
   color: var(--accent-strong);
@@ -229,7 +232,7 @@ body {
 .field-hint { margin-top: 8px; font-size: 0.84rem; line-height: 1.5; color: var(--muted); text-align: center; }
 
 .disclaimer {
-  margin-top: 26px;
+  margin-top: 16px;
   text-align: center;
   color: var(--muted);
   font-size: 0.88rem;
@@ -241,7 +244,7 @@ body {
   display: flex;
   align-items: center;
   gap: 9px;
-  margin-top: 22px;
+  margin-top: 16px;
   color: var(--muted);
   font-size: 0.84rem;
 }
@@ -497,3 +500,30 @@ body {
 .landing h1, .landing .sub { text-align: center; }
 .landing .sub { max-width: 340px; margin-left: auto; margin-right: auto; line-height: 1.55; }
 .card { border-top: 4px solid var(--accent); }
+
+/* Short screens: keep the whole first page visible without scrolling */
+@media (max-height: 780px) {
+  .page { padding: 14px 14px 12px; }
+  .card { padding: 20px 30px 18px; }
+  .brand-block { margin-bottom: 10px; }
+  .logo-mark { width: 42px; }
+  .wordmark { font-size: 1.05rem; margin-top: 4px; }
+  .landing h1 { font-size: clamp(1.65rem, 7vw, 2.05rem); }
+  .sub { font-size: 0.98rem; margin-top: 7px; }
+  .online-row { margin: 14px 0 12px; }
+  .start-pill { height: 48px; font-size: 1.02rem; }
+  .badge { margin-top: 10px; padding: 5px 13px; }
+  .checklist { margin-top: 11px; font-size: 0.85rem; }
+  .interests-toggle { margin-top: 11px; }
+  .disclaimer { margin-top: 12px; font-size: 0.81rem; line-height: 1.5; }
+  .footer { margin-top: 12px; }
+}
+@media (max-height: 620px) {
+  .logo-mark { width: 34px; }
+  .landing h1 { font-size: 1.5rem; }
+  .sub { font-size: 0.9rem; }
+  .online-row { margin: 10px 0; }
+  .start-pill { height: 44px; }
+  .checklist { display: none; }
+  .disclaimer { font-size: 0.76rem; }
+}
