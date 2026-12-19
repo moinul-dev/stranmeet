@@ -7,14 +7,14 @@
   <meta name="description" content="StranMeet connects you instantly with one random stranger from anywhere in the world. Text only, no sign-up, no profile, zero chat history." />
   <meta name="keywords" content="talk to strangers, anonymous chat, random chat, stranger chat, omegle alternative, chat with strangers worldwide" />
   <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#0a100d" />
+  <meta name="theme-color" content="#17101f" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="StranMeet — Talk to a Random Stranger" />
   <meta property="og:description" content="Instant, anonymous 1-on-1 text chat with people from all over the world. No sign-up needed." />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="StranMeet — Talk to a Random Stranger" />
   <meta name="twitter:description" content="Instant, anonymous 1-on-1 text chat with people from all over the world. No sign-up needed." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a100d'/%3E%3Ccircle cx='25' cy='32' r='15' fill='%232bb98d'/%3E%3Ccircle cx='41' cy='32' r='15' fill='%23ff5f73' fill-opacity='0.92'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2317101f'/%3E%3Crect x='8' y='10' width='34' height='26' rx='9' fill='%23ffb454'/%3E%3Crect x='24' y='26' width='34' height='26' rx='9' fill='%238b7cf6'/%3E%3Ccircle cx='35' cy='39' r='3' fill='white'/%3E%3Ccircle cx='43' cy='39' r='3' fill='white'/%3E%3Ccircle cx='51' cy='39' r='3' fill='white'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -30,15 +30,18 @@
   <main class="page">
     <section id="landingScreen" class="card landing">
       <div class="brand-block">
-        <svg class="logo-mark" viewBox="0 0 64 44" width="54" height="37" aria-hidden="true">
-          <circle cx="22" cy="22" r="17" fill="#2bb98d"/>
-          <circle cx="42" cy="22" r="17" fill="#ff5f73" fill-opacity="0.94"/>
+        <svg class="logo-mark" viewBox="0 0 72 54" width="62" height="47" aria-hidden="true">
+          <path d="M14 4h30a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10H26l-9 9v-9h-3A10 10 0 0 1 4 28V14A10 10 0 0 1 14 4z" fill="#ffb454"/>
+          <path d="M58 16H36a10 10 0 0 0-10 10v12a10 10 0 0 0 10 10h6l8 7v-7h8a10 10 0 0 0 10-10V26a10 10 0 0 0-10-10z" fill="#8b7cf6"/>
+          <circle cx="38" cy="32" r="3.2" fill="#fff"/>
+          <circle cx="47" cy="32" r="3.2" fill="#fff"/>
+          <circle cx="56" cy="32" r="3.2" fill="#fff"/>
         </svg>
-        <div class="wordmark">StranMeet</div>
+        <div class="wordmark">Stran<span>Meet</span></div>
       </div>
 
-      <h1>Talk to a random<br />stranger.</h1>
-      <p class="sub">Text only. No signup.</p>
+      <h1>Meet someone new,<br />anywhere.</h1>
+      <p class="sub">Anonymous text chat with a random person from anywhere in the world.</p>
 
       <div class="online-row" title="People online right now">
         <span class="online-dot" id="onlineDot"></span>
@@ -46,20 +49,19 @@
       </div>
 
       <button id="startBtn" class="start-row" type="button">
-        <span class="start-pill">Start chatting</span>
-        <span class="start-arrow" aria-hidden="true">→</span>
+        <span class="start-pill">Start a chat&nbsp;&nbsp;→</span>
       </button>
       <p class="start-note" id="startNote" role="status"></p>
 
       <div class="badge">
         <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z" fill="currentColor"/></svg>
-        Zero history
+        No history saved
       </div>
 
       <ul class="checklist">
-        <li><span class="check">✓</span> No signup, no profile</li>
-        <li><span class="check">✓</span> Chats are temporary</li>
-        <li><span class="check">✓</span> Deleted when you leave</li>
+        <li><span class="check">✓</span> No account needed</li>
+        <li><span class="check">✓</span> Text only, no camera</li>
+        <li><span class="check">✓</span> Leave anytime</li>
       </ul>
 
       <button id="interestsToggle" class="interests-toggle" type="button">+ Add interests (optional)</button>
@@ -79,11 +81,12 @@
     <section id="chatScreen" class="card chat-card hidden" aria-label="Chat">
       <div class="chat-top">
         <button class="chat-brand" id="brandHome" type="button" title="Back to home">
-          <svg viewBox="0 0 64 44" width="36" height="25" aria-hidden="true">
-            <circle cx="22" cy="22" r="17" fill="#2bb98d"/>
-            <circle cx="42" cy="22" r="17" fill="#ff5f73" fill-opacity="0.94"/>
+          <svg viewBox="0 0 72 54" width="40" height="30" aria-hidden="true">
+            <path d="M14 4h30a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10H26l-9 9v-9h-3A10 10 0 0 1 4 28V14A10 10 0 0 1 14 4z" fill="#ffb454"/>
+            <path d="M58 16H36a10 10 0 0 0-10 10v12a10 10 0 0 0 10 10h6l8 7v-7h8a10 10 0 0 0 10-10V26a10 10 0 0 0-10-10z" fill="#8b7cf6"/>
+            <circle cx="38" cy="32" r="3.2" fill="#fff"/><circle cx="47" cy="32" r="3.2" fill="#fff"/><circle cx="56" cy="32" r="3.2" fill="#fff"/>
           </svg>
-          <span>StranMeet</span>
+          <span>Stran<em>Meet</em></span>
         </button>
         <div class="status-actions">
           <button id="reportBtn" class="small-btn danger-outline" type="button" disabled>Report</button>

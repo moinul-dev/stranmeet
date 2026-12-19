@@ -1,39 +1,39 @@
 /* StranMeet — calm single-card design, dark + light mode */
 :root {
-  --bg: #0a100d;
-  --dot: rgba(120, 180, 150, 0.13);
-  --card: #131d17;
-  --text: #f2f6f3;
-  --muted: #9fb0a4;
-  --accent: #2bb98d;
-  --accent-strong: #35c79a;
-  --on-accent: #06231a;
-  --badge-bg: #17352a;
-  --badge-text: #3fd3a5;
-  --bubble-you: #1d5c46;
+  --bg: #17101f;
+  --dot: rgba(190, 160, 255, 0.12);
+  --card: #221830;
+  --text: #f6f1ff;
+  --muted: #b3a6c9;
+  --accent: #ffb454;
+  --accent-strong: #ffc078;
+  --on-accent: #2a1702;
+  --badge-bg: rgba(139, 124, 246, 0.16);
+  --badge-text: #c4b8ff;
+  --bubble-you: #7a5af8;
   --bubble-stranger: rgba(255, 255, 255, 0.07);
-  --border: rgba(255, 255, 255, 0.09);
-  --input-bg: rgba(0, 0, 0, 0.35);
-  --danger: #ff7a7a;
+  --border: rgba(255, 255, 255, 0.1);
+  --input-bg: rgba(0, 0, 0, 0.32);
+  --danger: #ff8a8a;
   --shadow: none;
 }
 html[data-theme="light"] {
-  --bg: #f2f7f3;
-  --dot: rgba(30, 90, 65, 0.14);
+  --bg: #faf6ff;
+  --dot: rgba(122, 90, 248, 0.13);
   --card: #ffffff;
-  --text: #12362a;
-  --muted: #5d7267;
-  --accent: #0e7a5f;
-  --accent-strong: #0e7a5f;
-  --on-accent: #ffffff;
-  --badge-bg: #dff3e9;
-  --badge-text: #0e7a5f;
-  --bubble-you: #0e7a5f;
-  --bubble-stranger: #eef4f0;
-  --border: rgba(18, 54, 42, 0.12);
-  --input-bg: #f4f8f5;
+  --text: #2b1d4d;
+  --muted: #6f6390;
+  --accent: #f59e2e;
+  --accent-strong: #f59e2e;
+  --on-accent: #2a1702;
+  --badge-bg: #efeaff;
+  --badge-text: #6a4fe0;
+  --bubble-you: #7a5af8;
+  --bubble-stranger: #f3efff;
+  --border: rgba(43, 29, 77, 0.12);
+  --input-bg: #faf7ff;
   --danger: #d64545;
-  --shadow: 0 24px 60px rgba(18, 54, 42, 0.14);
+  --shadow: 0 24px 60px rgba(43, 29, 77, 0.14);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -91,12 +91,12 @@ body {
 }
 
 /* ---------- Landing ---------- */
-.brand-block { margin-bottom: 30px; }
+.brand-block { margin-bottom: 28px; text-align: center; }
 .wordmark {
   margin-top: 7px;
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: var(--muted);
+  font-size: 1.35rem;
+  font-weight: 850;
+  color: var(--text);
   letter-spacing: 0.01em;
 }
 
@@ -491,3 +491,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+.wordmark span { color: var(--accent); }
+.chat-brand em { font-style: normal; color: var(--accent); }
+.landing h1, .landing .sub { text-align: center; }
+.landing .sub { max-width: 340px; margin-left: auto; margin-right: auto; line-height: 1.55; }
+.card { border-top: 4px solid var(--accent); }
