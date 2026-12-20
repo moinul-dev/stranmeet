@@ -631,3 +631,39 @@ body {
   .control-btn.next { flex: 0 0 auto; }
   .rule-tag { width: 72px; }
 }
+
+/* Before-you-start: whole page on one screen, no scrolling */
+.page:has(#rulesScreen:not(.hidden)) { padding: 16px 14px 12px; }
+.page:has(#rulesScreen:not(.hidden)) .footer,
+.page:has(#chatScreen:not(.hidden)) .footer { display: none; }
+.rules-head { margin-bottom: 11px; }
+.rules-head h2 { font-size: 1.3rem; }
+.back-btn { width: 34px; height: 34px; }
+.rules-card { padding: 4px 20px; border-radius: 20px; }
+.rule-row { padding: 8px 0; gap: 14px; }
+.rule-tag { width: 80px; padding: 4px 0; font-size: 0.68rem; }
+.rule-row p { font-size: 0.92rem; }
+.rules-note { margin: 9px 4px; font-size: 0.86rem; }
+.rules-label { margin: 13px 0 9px; font-size: 0.96rem; }
+.scope-btn { padding: 11px 8px; font-size: 0.94rem; border-radius: 12px; }
+.rules-card .text-input { padding: 11px 15px; margin-bottom: 14px; font-size: 0.95rem; }
+.age-row { padding: 12px 17px; margin-top: 10px; font-size: 0.93rem; border-radius: 15px; }
+.age-row input { width: 21px; height: 21px; }
+.turnstile-box { margin-top: 9px; min-height: 57px; }
+.turnstile-box > div { transform: scale(0.88); transform-origin: center top; }
+.rules-start { height: 50px; margin-top: 2px; font-size: 1.04rem; }
+.start-note { min-height: 0; }
+#rulesNote { margin-top: 4px; }
+@media (max-height: 720px) {
+  .rule-row { padding: 6px 0; }
+  .rule-row p { font-size: 0.86rem; }
+  .rule-tag { width: 70px; font-size: 0.63rem; }
+  .rules-note { display: none; }
+  .rules-label { margin: 10px 0 7px; }
+  .scope-btn { padding: 9px 6px; font-size: 0.88rem; }
+  .rules-card .text-input { padding: 9px 13px; margin-bottom: 11px; }
+  .age-row { padding: 10px 14px; font-size: 0.88rem; }
+  .turnstile-box { min-height: 50px; margin-top: 7px; }
+  .turnstile-box > div { transform: scale(0.78); }
+  .rules-start { height: 46px; }
+}
