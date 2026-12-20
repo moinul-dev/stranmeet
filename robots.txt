@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://stranmeet.pages.dev/sitemap.xml
