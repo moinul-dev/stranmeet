@@ -41,6 +41,17 @@ const els = {
   reportBtn: $("reportBtn"),
   blockBtn: $("blockBtn"),
   brandHome: $("brandHome"),
+  rules: $("rulesScreen"),
+  rulesBack: $("rulesBack"),
+  rulesStart: $("rulesStartBtn"),
+  rulesNote: $("rulesNote"),
+  rulesInterests: $("rulesInterests"),
+  ageCheck: $("ageCheck"),
+  scopeWorld: $("scopeWorld"),
+  scopeBd: $("scopeBd"),
+  menuBtn: $("menuBtn"),
+  chatMenu: $("chatMenu"),
+  chatOnline: $("chatOnline"),
 };
 
 /* ---------------- State ---------------- */
@@ -56,6 +67,11 @@ let widenTimer = null;       // after 7s, accept any stranger (not only interest
 let typingHideTimer = null;
 let lastTypingSent = 0;
 let lastEscAt = 0;
+let scope = "worldwide";
+let turnstileToken = "";
+let turnstileWidgetId = null;
+let nextArmed = false;
+let nextArmTimer = null;
 let reportArmed = false;
 let reportArmTimer = null;
 const originalTitle = document.title;
@@ -121,7 +137,7 @@ function playBeep() {
 
 /* ---------------- Small utilities ---------------- */
 function parseInterests() {
-  return els.interests.value
+  return (els.rulesInterests.value || els.interests.value)
     .split(",")
     .map((s) => s.trim().toLowerCase().replace(/\s+/g, " ").slice(0, 24))
     .filter(Boolean)
@@ -144,6 +160,7 @@ function setOnline(count) {
     num.textContent = count.toLocaleString("en-US");
     els.onlineCount.append(num, document.createTextNode(count === 1 ? " stranger online now" : " strangers online now"));
     els.onlineDot.classList.add("live");
+    els.chatOnline.textContent = count.toLocaleString("en-US") + " online";
   }
 }
 
@@ -200,11 +217,20 @@ function send(obj) {
 /* ---------------- Screen switching ---------------- */
 function showChat() {
   els.landing.classList.add("hidden");
+  els.rules.classList.add("hidden");
   els.chat.classList.remove("hidden");
 }
 function showLanding() {
   els.chat.classList.add("hidden");
+  els.rules.classList.add("hidden");
   els.landing.classList.remove("hidden");
+}
+function showRules() {
+  els.landing.classList.add("hidden");
+  els.chat.classList.add("hidden");
+  els.rules.classList.remove("hidden");
+  renderTurnstile();
+  window.scrollTo(0, 0);
 }
 
 /* ---------------- Chat flow ---------------- */
@@ -227,7 +253,7 @@ function beginSearch(clearChat, serverAlreadySearching) {
   // After Next / Report / Block the server already put us back in
   // the queue, so sending "search" again would break a fresh match.
   if (!serverAlreadySearching) {
-    send({ type: "search", interests: parseInterests() });
+    send({ type: "search", interests: parseInterests(), scope, turnstile: turnstileToken });
   }
 
   // Interest match first; after 7 seconds accept anyone.
@@ -243,11 +269,11 @@ function onMatched(commonInterests) {
   clearTimeout(widenTimer);
   hideTyping();
   els.findNewRow.classList.add("hidden");
-  setStatus("Connected to a stranger!", "connected");
+  setStatus("Chatting with a stranger", "connected");
   if (commonInterests && commonInterests.length) {
     addSystem("Connected! You both like: " + commonInterests.join(", ") + " 🎉 Say hi!", "good");
   } else {
-    addSystem("Connected to a stranger! Say hi 👋", "good");
+    addSystem("You are now chatting with a stranger. Say hi!", "good");
   }
   setComposerEnabled(true);
   playBeep();
@@ -287,7 +313,7 @@ function connect() {
 
     if (pendingSearch) {
       pendingSearch = false;
-      send({ type: "search", interests: parseInterests() });
+      send({ type: "search", interests: parseInterests(), scope, turnstile: turnstileToken });
       clearTimeout(widenTimer);
       widenTimer = setTimeout(() => {
         if (searching) send({ type: "widen" });
@@ -320,6 +346,14 @@ function connect() {
         break;
       case "typing":
         if (inChat) showTyping();
+        break;
+      case "verify_failed":
+        searching = false;
+        turnstileToken = "";
+        if (window.turnstile && turnstileWidgetId !== null) turnstile.reset(turnstileWidgetId);
+        showRules();
+        els.rulesNote.textContent = "The robot check did not pass. Please try again.";
+        paintRulesStart();
         break;
       case "partner_disconnected":
         onChatEnded("Stranger has disconnected.");
@@ -376,21 +410,82 @@ window.addEventListener("beforeunload", () => {
 /* ---------------- Buttons ---------------- */
 els.startBtn.addEventListener("click", () => {
   els.startNote.textContent = "";
+  els.rulesInterests.value = els.interests.value;
   playBeep(); // also unlocks audio on mobile browsers
+  showRules();
+});
+
+/* ---- Before-you-start page ---- */
+function paintRulesStart() {
+  els.rulesStart.disabled = !(els.ageCheck.checked && turnstileToken);
+}
+function renderTurnstile() {
+  if (turnstileWidgetId !== null || !window.turnstile) return;
+  turnstileWidgetId = turnstile.render("#turnstileWidget", {
+    sitekey: "0x4AAAAAAG3x0KKtlIUIccgQ",
+    theme: theme === "light" ? "light" : "dark",
+    callback: (token) => { turnstileToken = token; els.rulesNote.textContent = ""; paintRulesStart(); },
+    "expired-callback": () => { turnstileToken = ""; paintRulesStart(); },
+    "error-callback": () => { turnstileToken = ""; paintRulesStart(); },
+  });
+}
+els.rulesBack.addEventListener("click", showLanding);
+els.ageCheck.addEventListener("change", paintRulesStart);
+els.scopeWorld.addEventListener("click", () => {
+  scope = "worldwide";
+  els.scopeWorld.classList.add("selected");
+  els.scopeBd.classList.remove("selected");
+});
+els.scopeBd.addEventListener("click", () => {
+  scope = "bd";
+  els.scopeBd.classList.add("selected");
+  els.scopeWorld.classList.remove("selected");
+});
+els.rulesStart.addEventListener("click", () => {
+  if (!els.ageCheck.checked) { els.rulesNote.textContent = "Please confirm you are 18 or older first."; return; }
+  if (!turnstileToken) { els.rulesNote.textContent = "Please wait for the robot check to finish."; return; }
+  els.rulesNote.textContent = "";
   beginSearch(true);
+});
+$("termsLink2").addEventListener("click", (e) => { e.preventDefault(); $("termsDialog").showModal(); });
+$("privacyLink2").addEventListener("click", (e) => { e.preventDefault(); $("privacyDialog").showModal(); });
+
+/* ---- Chat menu ---- */
+els.menuBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  els.chatMenu.classList.toggle("hidden");
+});
+document.addEventListener("click", (e) => {
+  if (!els.chatMenu.contains(e.target)) els.chatMenu.classList.add("hidden");
 });
 
 els.interests.addEventListener("keydown", (e) => {
   if (e.key === "Enter") els.startBtn.click();
 });
 
+function disarmNext() {
+  nextArmed = false;
+  clearTimeout(nextArmTimer);
+  els.nextBtn.textContent = "Next ⏭";
+  els.nextBtn.classList.remove("sure");
+}
 els.nextBtn.addEventListener("click", () => {
   if (!inChat && !searching) { beginSearch(true); return; }
+  if (inChat && !nextArmed) {
+    nextArmed = true;
+    els.nextBtn.textContent = "Sure?";
+    els.nextBtn.classList.add("sure");
+    addSystem("Really disconnect? Press Sure? again for the next stranger.");
+    nextArmTimer = setTimeout(disarmNext, 4000);
+    return;
+  }
+  disarmNext();
   send({ type: "next" });
   beginSearch(true, true);
 });
 
 els.stopBtn.addEventListener("click", () => {
+  els.chatMenu.classList.add("hidden");
   if (inChat || searching) {
     send({ type: "stop" });
     onChatEnded("You stopped the chat.", "");
@@ -402,6 +497,7 @@ els.stopBtn.addEventListener("click", () => {
 els.findNewBtn.addEventListener("click", () => beginSearch(true));
 
 els.brandHome.addEventListener("click", (e) => {
+  els.chatMenu.classList.add("hidden");
   e.preventDefault();
   if (inChat || searching) send({ type: "stop" });
   inChat = false;
@@ -412,6 +508,7 @@ els.brandHome.addEventListener("click", (e) => {
 
 /* Report needs a second click to confirm (prevents accidents) */
 els.reportBtn.addEventListener("click", () => {
+  els.chatMenu.classList.add("hidden");
   if (!inChat) return;
   if (!reportArmed) {
     reportArmed = true;
@@ -428,11 +525,12 @@ els.reportBtn.addEventListener("click", () => {
 function resetReportBtn() {
   reportArmed = false;
   clearTimeout(reportArmTimer);
-  els.reportBtn.textContent = "Report";
+  els.reportBtn.textContent = "Report stranger";
   els.reportBtn.classList.remove("confirming");
 }
 
 els.blockBtn.addEventListener("click", () => {
+  els.chatMenu.classList.add("hidden");
   if (!inChat) return;
   send({ type: "block" });
   addSystem("Blocked. Finding you a new stranger…", "good");
@@ -451,7 +549,7 @@ document.addEventListener("keydown", (e) => {
     lastEscAt = now;
     if (inChat) setStatus("Press Esc again for the next stranger", "connected");
     setTimeout(() => {
-      if (inChat) setStatus("Connected to a stranger!", "connected");
+      if (inChat) setStatus("Chatting with a stranger", "connected");
     }, 1200);
   }
 });

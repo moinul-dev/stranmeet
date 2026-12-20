@@ -56,7 +56,9 @@ export default {
       // Everyone goes to the same Matchmaker so matching is global.
       const id = env.MATCHMAKER.idFromName("global");
       const stub = env.MATCHMAKER.get(id);
-      return stub.fetch(request);
+      const headers = new Headers(request.headers);
+      headers.set("x-stranmeet-country", (request.cf && request.cf.country) || "");
+      return stub.fetch(new Request(request, { headers }));
     }
 
     if (url.pathname === "/health") {
@@ -165,6 +167,9 @@ export class Matchmaker {
       lastTextAt: 0,
       lastTypingAt: 0,
       searchSince: 0,
+      country: request.headers.get("x-stranmeet-country") || "",
+      scope: "worldwide",
+      verified: false,
     };
     this.saveMeta(server, meta);
 
@@ -192,6 +197,9 @@ export class Matchmaker {
       if (me.blocked.includes(id) || (them.blocked || []).includes(me.id)) continue;
       if (me.avoidId === id && now < me.avoidUntil) continue;
       if (them.avoidId === me.id && now < them.avoidUntil) continue;
+      const iAccept = me.scope !== "bd" || them.country === "BD";
+      const theyAccept = them.scope !== "bd" || me.country === "BD";
+      if (!iAccept || !theyAccept) continue;
 
       const common = me.interests.filter((i) => them.interests.includes(i));
       const acceptable =
@@ -285,6 +293,27 @@ export class Matchmaker {
 
     switch (data.type) {
       case "search": {
+        if (!me.verified && this.env.TURNSTILE_SECRET) {
+          const token = typeof data.turnstile === "string" ? data.turnstile : "";
+          let ok = false;
+          if (token) {
+            try {
+              const form = new FormData();
+              form.append("secret", this.env.TURNSTILE_SECRET);
+              form.append("response", token);
+              const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form });
+              const verdict = await res.json();
+              ok = verdict && verdict.success === true;
+            } catch (_) { ok = false; }
+          }
+          if (!ok) {
+            this.send(ws, { type: "verify_failed" });
+            return;
+          }
+          me.verified = true;
+        }
+        me.scope = data.scope === "bd" ? "bd" : "worldwide";
+        this.saveMeta(ws, me);
         if (me.partnerId) this.endChat(ws, "partner_disconnected");
         this.startSearching(ws, sanitizeInterests(data.interests));
         break;

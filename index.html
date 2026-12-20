@@ -82,25 +82,63 @@
       </p>
     </section>
 
+
+    <section id="rulesScreen" class="rules-wrap hidden" aria-label="Before you start">
+      <div class="rules-head">
+        <button id="rulesBack" class="back-btn" type="button" aria-label="Back">‹</button>
+        <h2>Before you start</h2>
+      </div>
+      <div class="rules-card">
+        <div class="rule-row"><span class="rule-tag">18+</span><p>Adults only. If you are under 18, please leave.</p></div>
+        <div class="rule-row"><span class="rule-tag">RESPECT</span><p>Be kind. No harassment, threats or bullying.</p></div>
+        <div class="rule-row"><span class="rule-tag">CLEAN</span><p>Keep it clean. No sexual content, ever.</p></div>
+        <div class="rule-row"><span class="rule-tag">PRIVATE</span><p>Never share your phone, links or social accounts.</p></div>
+        <div class="rule-row"><span class="rule-tag">NO ADS</span><p>No selling, promoting or scams. Nothing illegal.</p></div>
+        <div class="rule-row"><span class="rule-tag">HUMANS</span><p>Real people only — no bots chatting for you.</p></div>
+        <div class="rule-row"><span class="rule-tag">REPORT</span><p>Report anyone who breaks the rules. We act on reports.</p></div>
+      </div>
+      <p class="rules-note">Chats are not saved. When a chat ends, it is gone.</p>
+      <div class="rules-card">
+        <p class="rules-label">Who do you want to meet?</p>
+        <div class="scope-row">
+          <button id="scopeWorld" class="scope-btn selected" type="button">🌍 Worldwide</button>
+          <button id="scopeBd" class="scope-btn" type="button">🇧🇩 Bangladesh only</button>
+        </div>
+        <p class="rules-label" style="margin-top:16px">Match by interests <span class="optional">(optional)</span></p>
+        <input id="rulesInterests" class="text-input" type="text" maxlength="120" autocomplete="off"
+          placeholder="gaming, music, movies" aria-label="Your interests, separated by commas" />
+      </div>
+      <label class="age-row" id="ageRow">
+        <input type="checkbox" id="ageCheck" />
+        <span>I am <strong>18 or older</strong> and I agree to the rules, <button class="inline-link" id="termsLink2" type="button">Terms</button> and <button class="inline-link" id="privacyLink2" type="button">Privacy</button>.</span>
+      </label>
+      <div class="turnstile-box"><div id="turnstileWidget"></div></div>
+      <p class="start-note" id="rulesNote" role="status"></p>
+      <button id="rulesStartBtn" class="rules-start" type="button" disabled>Start chatting</button>
+    </section>
+
     <section id="chatScreen" class="card chat-card hidden" aria-label="Chat">
       <div class="chat-top">
-        <button class="chat-brand" id="brandHome" type="button" title="Back to home">
-          <svg viewBox="0 0 72 54" width="40" height="30" aria-hidden="true">
+        <div class="chat-title-block">
+          <svg viewBox="0 0 72 54" width="38" height="29" aria-hidden="true">
             <path d="M14 4h30a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10H26l-9 9v-9h-3A10 10 0 0 1 4 28V14A10 10 0 0 1 14 4z" fill="#ffb454"/>
             <path d="M58 16H36a10 10 0 0 0-10 10v12a10 10 0 0 0 10 10h6l8 7v-7h8a10 10 0 0 0 10-10V26a10 10 0 0 0-10-10z" fill="#8b7cf6"/>
             <circle cx="38" cy="32" r="3.2" fill="#fff"/><circle cx="47" cy="32" r="3.2" fill="#fff"/><circle cx="56" cy="32" r="3.2" fill="#fff"/>
           </svg>
-          <span>Stran<em>Meet</em></span>
-        </button>
-        <div class="status-actions">
-          <button id="reportBtn" class="small-btn danger-outline" type="button" disabled>Report</button>
-          <button id="blockBtn" class="small-btn danger-outline" type="button" disabled>Block &amp; Next</button>
+          <div>
+            <div class="chat-title" id="statusText" role="status" aria-live="polite">Looking for a stranger…</div>
+            <div class="chat-online"><span class="status-dot" id="statusDot"></span><span id="chatOnline">online</span></div>
+          </div>
         </div>
-      </div>
-
-      <div class="chat-statusbar">
-        <span class="status-dot" id="statusDot"></span>
-        <span id="statusText" role="status" aria-live="polite">Looking for a stranger…</span>
+        <div class="menu-wrap">
+          <button id="menuBtn" class="menu-btn" type="button" aria-label="Chat options" aria-haspopup="true">⋮</button>
+          <div id="chatMenu" class="chat-menu hidden">
+            <button id="reportBtn" type="button" disabled>Report stranger</button>
+            <button id="blockBtn" type="button" disabled>Block &amp; next</button>
+            <button id="stopBtn" type="button">End chat</button>
+            <button id="brandHome" type="button">Back to home</button>
+          </div>
+        </div>
       </div>
 
       <div id="messages" class="messages" aria-live="polite"></div>
@@ -115,11 +153,10 @@
       </div>
 
       <form id="composer" class="composer" autocomplete="off">
-        <button id="stopBtn" class="control-btn stop" type="button" title="Stop this chat">Stop</button>
         <button id="nextBtn" class="control-btn next" type="button" title="Next stranger (or press Esc twice)">Next ⏭</button>
         <input id="messageInput" class="message-input" type="text" maxlength="1000"
-          placeholder="Type a message…" aria-label="Type a message" disabled />
-        <button id="sendBtn" class="control-btn send" type="submit" disabled>Send</button>
+          placeholder="Type a message" aria-label="Type a message" disabled />
+        <button id="sendBtn" class="send-circle" type="submit" disabled aria-label="Send">➤</button>
       </form>
       <p class="chat-hint">Tip: press <kbd>Esc</kbd> twice to jump to the next stranger.</p>
     </section>
@@ -184,6 +221,7 @@
     <button class="modal-btn" data-close-dialog type="button">Close</button>
   </dialog>
 
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
   <script src="app.js"></script>
 </body>
 </html>
