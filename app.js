@@ -52,6 +52,10 @@ const els = {
   menuBtn: $("menuBtn"),
   chatMenu: $("chatMenu"),
   chatOnline: $("chatOnline"),
+  talkAgainBtn: $("talkAgainBtn"),
+  talkAgainNote: $("talkAgainNote"),
+  endedHomeBtn: $("endedHomeBtn"),
+  saveChatBtn: $("saveChatBtn"),
 };
 
 /* ---------------- State ---------------- */
@@ -72,6 +76,7 @@ let turnstileToken = "";
 let turnstileWidgetId = null;
 let nextArmed = false;
 let nextArmTimer = null;
+let lastOwnRow = null;
 let reportArmed = false;
 let reportArmTimer = null;
 const originalTitle = document.title;
@@ -183,7 +188,9 @@ function addBubble(who, text) {
   bubble.textContent = text; // textContent = no HTML injection possible
   row.append(label, bubble);
   els.messages.appendChild(row);
+  if (who === "you") lastOwnRow = row;
   scrollToBottom();
+  return row;
 }
 
 function setComposerEnabled(enabled) {
@@ -279,16 +286,22 @@ function onMatched(commonInterests) {
   playBeep();
 }
 
-function onChatEnded(message, kind) {
+function onChatEnded(message, kind, title) {
   const wasActive = inChat || searching;
   inChat = false;
   searching = false;
   clearTimeout(widenTimer);
   hideTyping();
+  disarmNext();
   setComposerEnabled(false);
-  setStatus("Chat ended", "ended");
+  setStatus(title || "Chat ended", "ended");
   if (wasActive && message) addSystem(message, kind || "bad");
+  els.talkAgainBtn.disabled = false;
+  els.talkAgainBtn.innerHTML = "↻&nbsp; Talk again";
+  els.talkAgainNote.textContent = "Ended by mistake? If both of you tap it within a minute, you will be reconnected.";
+  els.messages.appendChild(els.findNewRow);
   els.findNewRow.classList.remove("hidden");
+  scrollToBottom();
 }
 
 /* ---------------- WebSocket connection ---------------- */
@@ -341,8 +354,28 @@ function connect() {
       case "message":
         hideTyping();
         addBubble("stranger", data.text);
+        if (!document.hidden) send({ type: "seen" });
         playBeep();
         if (document.hidden) document.title = "(1) New message — StranMeet";
+        break;
+      case "seen":
+        if (lastOwnRow && !lastOwnRow.querySelector(".seen-label")) {
+          const seen = document.createElement("div");
+          seen.className = "seen-label";
+          seen.textContent = "Seen";
+          lastOwnRow.appendChild(seen);
+        }
+        break;
+      case "talk_again_waiting":
+        els.talkAgainNote.textContent = "Waiting… if the stranger also taps Talk again within a minute, you will reconnect.";
+        break;
+      case "talk_again_requested":
+        els.talkAgainNote.textContent = "The stranger wants to talk again! Tap Talk again to reconnect.";
+        playBeep();
+        break;
+      case "talk_again_unavailable":
+        els.talkAgainBtn.disabled = true;
+        els.talkAgainNote.textContent = "Too late — that stranger is gone. Start a new chat below.";
         break;
       case "typing":
         if (inChat) showTyping();
@@ -356,7 +389,7 @@ function connect() {
         paintRulesStart();
         break;
       case "partner_disconnected":
-        onChatEnded("Stranger has disconnected.");
+        onChatEnded("Stranger left the chat.", "bad", "Stranger left");
         break;
       case "chat_ended":
         onChatEnded("This chat has ended.");
@@ -495,6 +528,28 @@ els.stopBtn.addEventListener("click", () => {
 });
 
 els.findNewBtn.addEventListener("click", () => beginSearch(true));
+els.talkAgainBtn.addEventListener("click", () => {
+  els.talkAgainBtn.disabled = true;
+  els.talkAgainBtn.textContent = "Waiting for stranger…";
+  send({ type: "talk_again" });
+});
+els.endedHomeBtn.addEventListener("click", () => showLanding());
+els.saveChatBtn.addEventListener("click", () => {
+  const lines = ["StranMeet chat — " + new Date().toLocaleString(), ""];
+  els.messages.querySelectorAll(".msg-row, .system-msg").forEach((node) => {
+    if (node.classList.contains("system-msg")) lines.push("— " + node.textContent);
+    else {
+      const who = node.classList.contains("you") ? "You" : "Stranger";
+      lines.push(who + ": " + node.querySelector(".bubble").textContent);
+    }
+  });
+  const blob = new Blob([lines.join("\n")], { type: "text/plain" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "stranmeet-chat.txt";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+});
 
 els.brandHome.addEventListener("click", (e) => {
   els.chatMenu.classList.add("hidden");

@@ -170,6 +170,10 @@ export class Matchmaker {
       country: request.headers.get("x-stranmeet-country") || "",
       scope: "worldwide",
       verified: false,
+      lastPartnerId: null,
+      lastEndedAt: 0,
+      talkAgain: false,
+      canTalkAgain: false,
     };
     this.saveMeta(server, meta);
 
@@ -254,6 +258,12 @@ export class Matchmaker {
     me.partnerId = null;
     me.searching = false;
     me.widened = false;
+    if (partnerId) {
+      me.lastPartnerId = partnerId;
+      me.lastEndedAt = Date.now();
+      me.talkAgain = false;
+      me.canTalkAgain = notifyType === "partner_disconnected";
+    }
     this.saveMeta(ws, me);
 
     if (!partnerId) return null;
@@ -263,6 +273,10 @@ export class Matchmaker {
       them.partnerId = null;
       them.searching = false;
       them.widened = false;
+      them.lastPartnerId = me.id;
+      them.lastEndedAt = Date.now();
+      them.talkAgain = false;
+      them.canTalkAgain = notifyType === "partner_disconnected";
       this.saveMeta(partner, them);
       if (notifyType) this.send(partner, { type: notifyType });
     }
@@ -354,6 +368,49 @@ export class Matchmaker {
         const partner = this.sessions.get(me.partnerId);
         if (partner) {
           this.send(partner, { type: "message", text: maskProfanity(text), at: now });
+        }
+        break;
+      }
+
+      case "seen": {
+        if (!me.partnerId) return;
+        const partner = this.sessions.get(me.partnerId);
+        if (partner) this.send(partner, { type: "seen" });
+        break;
+      }
+
+      case "talk_again": {
+        const partnerId = me.lastPartnerId;
+        const fresh = Date.now() - (me.lastEndedAt || 0) < 60000;
+        const partner = partnerId ? this.sessions.get(partnerId) : null;
+        if (!me.canTalkAgain || !fresh || !partner || partner.readyState !== 1) {
+          this.send(ws, { type: "talk_again_unavailable" });
+          return;
+        }
+        const them = this.meta(partner);
+        if (them.partnerId || them.lastPartnerId !== me.id || !them.canTalkAgain) {
+          this.send(ws, { type: "talk_again_unavailable" });
+          return;
+        }
+        me.talkAgain = true;
+        me.searching = false;
+        this.saveMeta(ws, me);
+        if (them.talkAgain) {
+          me.partnerId = them.id;
+          me.talkAgain = false;
+          me.canTalkAgain = false;
+          them.partnerId = me.id;
+          them.searching = false;
+          them.talkAgain = false;
+          them.canTalkAgain = false;
+          this.saveMeta(ws, me);
+          this.saveMeta(partner, them);
+          const online = this.onlineCount();
+          this.send(ws, { type: "matched", commonInterests: [], online, talkAgain: true });
+          this.send(partner, { type: "matched", commonInterests: [], online, talkAgain: true });
+        } else {
+          this.send(ws, { type: "talk_again_waiting" });
+          this.send(partner, { type: "talk_again_requested" });
         }
         break;
       }

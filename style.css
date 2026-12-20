@@ -667,3 +667,38 @@ body {
   .turnstile-box > div { transform: scale(0.78); }
   .rules-start { height: 46px; }
 }
+
+/* ---------- Chat-ended card ---------- */
+.ended-card {
+  align-self: center;
+  width: min(430px, 94%);
+  margin: 6px auto 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--accent);
+  border-radius: 22px;
+  padding: 18px;
+  animation: pop 0.3s ease both;
+}
+.talk-again-btn {
+  width: 100%; padding: 15px; border-radius: 14px; cursor: pointer;
+  border: 1.5px solid var(--accent); background: var(--badge-bg);
+  color: var(--badge-text); font-family: inherit; font-size: 1.02rem; font-weight: 850;
+}
+.talk-again-btn:disabled { opacity: 0.55; cursor: wait; }
+.ended-note { text-align: center; color: var(--muted); font-size: 0.88rem; line-height: 1.5; margin: 11px 4px 0; }
+.ended-divider { border-top: 1px dashed var(--border); margin: 16px 0 14px; }
+.ended-title { text-align: center; font-weight: 850; margin-bottom: 13px; }
+.ended-row { display: flex; gap: 11px; }
+.ended-home, .ended-new {
+  flex: 1; padding: 14px; border-radius: 13px; border: none; cursor: pointer;
+  font-family: inherit; font-size: 1rem; font-weight: 850;
+}
+.ended-home { background: var(--bubble-stranger); color: var(--text); border: 1px solid var(--border); }
+.ended-new { background: linear-gradient(180deg, var(--accent-strong), var(--accent)); color: var(--on-accent); }
+.save-chat-btn {
+  width: 100%; margin-top: 11px; padding: 14px; border-radius: 13px; cursor: pointer;
+  background: var(--bubble-stranger); color: var(--text); border: 1px solid var(--border);
+  font-family: inherit; font-size: 0.98rem; font-weight: 800;
+}
+.seen-label { font-size: 0.72rem; font-weight: 700; color: var(--badge-text); margin-top: 3px; padding: 0 4px; }

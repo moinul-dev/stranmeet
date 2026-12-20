@@ -148,8 +148,16 @@
         Stranger is typing…
       </div>
 
-      <div id="findNewRow" class="find-new-row hidden">
-        <button id="findNewBtn" class="find-new-btn" type="button">Find a new stranger →</button>
+      <div id="findNewRow" class="ended-card hidden">
+        <button id="talkAgainBtn" class="talk-again-btn" type="button">↻&nbsp; Talk again</button>
+        <p class="ended-note" id="talkAgainNote">Ended by mistake? If both of you tap it within a minute, you will be reconnected.</p>
+        <div class="ended-divider"></div>
+        <p class="ended-title">Chat over. Talk to someone new?</p>
+        <div class="ended-row">
+          <button id="endedHomeBtn" class="ended-home" type="button">Home</button>
+          <button id="findNewBtn" class="ended-new" type="button">New chat</button>
+        </div>
+        <button id="saveChatBtn" class="save-chat-btn" type="button">🔖&nbsp; Save chat on this device</button>
       </div>
 
       <form id="composer" class="composer" autocomplete="off">
