@@ -99,7 +99,16 @@
       </div>
       <p class="rules-note">Chats are not saved. When a chat ends, it is gone.</p>
       <div class="rules-card">
-        <p class="rules-label">Who do you want to meet?</p>
+        <p class="rules-label">How do you want to chat?</p>
+        <div class="scope-row">
+          <button id="modeText" class="scope-btn selected" type="button">💬 Text chat</button>
+          <button id="modeVideo" class="scope-btn" type="button">📹 Video chat</button>
+        </div>
+        <div id="previewWrap" class="preview-wrap hidden">
+          <video id="previewVideo" autoplay playsinline muted></video>
+          <p class="preview-note">This is you. The stranger sees you blurred until you both tap “Show video”.</p>
+        </div>
+        <p class="rules-label" style="margin-top:14px">Who do you want to meet?</p>
         <div class="scope-row">
           <button id="scopeWorld" class="scope-btn selected" type="button">🌍 Worldwide</button>
           <button id="scopeBd" class="scope-btn" type="button">🇧🇩 Bangladesh only</button>
@@ -138,6 +147,20 @@
             <button id="stopBtn" type="button">End chat</button>
             <button id="brandHome" type="button">Back to home</button>
           </div>
+        </div>
+      </div>
+
+      <div id="videoStage" class="video-stage hidden">
+        <video id="remoteVideo" autoplay playsinline></video>
+        <video id="localVideo" autoplay playsinline muted></video>
+        <div id="blurOverlay" class="blur-overlay">
+          <p>Video is blurred for safety.<br />Both of you must agree to show.</p>
+          <button id="revealBtn" type="button">Show video</button>
+          <p class="blur-wait hidden" id="blurWait">Waiting for the stranger to agree…</p>
+        </div>
+        <div class="video-controls">
+          <button id="micBtn" type="button" title="Mute microphone">🎤</button>
+          <button id="camBtn" type="button" title="Turn camera off">📹</button>
         </div>
       </div>
 

@@ -56,6 +56,17 @@ const els = {
   talkAgainNote: $("talkAgainNote"),
   endedHomeBtn: $("endedHomeBtn"),
   saveChatBtn: $("saveChatBtn"),
+  modeText: $("modeText"),
+  modeVideo: $("modeVideo"),
+  previewWrap: $("previewWrap"),
+  previewVideo: $("previewVideo"),
+  videoStage: $("videoStage"),
+  remoteVideo: $("remoteVideo"),
+  localVideo: $("localVideo"),
+  revealBtn: $("revealBtn"),
+  blurWait: $("blurWait"),
+  micBtn: $("micBtn"),
+  camBtn: $("camBtn"),
 };
 
 /* ---------------- State ---------------- */
@@ -77,6 +88,11 @@ let turnstileWidgetId = null;
 let nextArmed = false;
 let nextArmTimer = null;
 let lastOwnRow = null;
+let mode = "text";
+let localStream = null;
+let pc = null;
+let iRevealed = false;
+let theyRevealed = false;
 let reportArmed = false;
 let reportArmTimer = null;
 const originalTitle = document.title;
@@ -260,7 +276,7 @@ function beginSearch(clearChat, serverAlreadySearching) {
   // After Next / Report / Block the server already put us back in
   // the queue, so sending "search" again would break a fresh match.
   if (!serverAlreadySearching) {
-    send({ type: "search", interests: parseInterests(), scope, turnstile: turnstileToken });
+    send({ type: "search", interests: parseInterests(), scope, mode, turnstile: turnstileToken });
   }
 
   // Interest match first; after 7 seconds accept anyone.
@@ -270,7 +286,70 @@ function beginSearch(clearChat, serverAlreadySearching) {
   }, 7000);
 }
 
-function onMatched(commonInterests) {
+/* ---- Video (WebRTC, peer to peer) ---- */
+function closePeer() {
+  if (pc) { try { pc.close(); } catch (_) {} pc = null; }
+  els.remoteVideo.srcObject = null;
+  iRevealed = false;
+  theyRevealed = false;
+  els.videoStage.classList.remove("revealed");
+  els.blurWait.classList.add("hidden");
+  els.revealBtn.disabled = false;
+  els.revealBtn.textContent = "Show video";
+}
+function maybeReveal() {
+  if (iRevealed && theyRevealed) els.videoStage.classList.add("revealed");
+}
+async function startPeer(initiator) {
+  closePeer();
+  pc = new RTCPeerConnection({
+    iceServers: [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun.cloudflare.com:3478" },
+    ],
+  });
+  if (localStream) localStream.getTracks().forEach((t) => pc.addTrack(t, localStream));
+  pc.ontrack = (e) => { els.remoteVideo.srcObject = e.streams[0]; };
+  pc.onicecandidate = (e) => {
+    if (e.candidate) send({ type: "rtc_ice", candidate: e.candidate });
+  };
+  pc.onconnectionstatechange = () => {
+    if (pc && (pc.connectionState === "failed")) {
+      addSystem("Video could not connect on this network. Text chat still works.", "bad");
+    }
+  };
+  if (initiator) {
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    send({ type: "rtc_offer", sdp: pc.localDescription });
+  }
+}
+els.revealBtn.addEventListener("click", () => {
+  iRevealed = true;
+  els.revealBtn.disabled = true;
+  els.revealBtn.textContent = "You agreed ✓";
+  if (!theyRevealed) els.blurWait.classList.remove("hidden");
+  send({ type: "video_reveal" });
+  maybeReveal();
+});
+els.micBtn.addEventListener("click", () => {
+  if (!localStream) return;
+  const track = localStream.getAudioTracks()[0];
+  if (!track) return;
+  track.enabled = !track.enabled;
+  els.micBtn.textContent = track.enabled ? "🎤" : "🔇";
+  els.micBtn.classList.toggle("off", !track.enabled);
+});
+els.camBtn.addEventListener("click", () => {
+  if (!localStream) return;
+  const track = localStream.getVideoTracks()[0];
+  if (!track) return;
+  track.enabled = !track.enabled;
+  els.camBtn.textContent = track.enabled ? "📹" : "🚫";
+  els.camBtn.classList.toggle("off", !track.enabled);
+});
+
+function onMatched(commonInterests, matchedMode, initiator) {
   searching = false;
   inChat = true;
   clearTimeout(widenTimer);
@@ -284,6 +363,13 @@ function onMatched(commonInterests) {
   }
   setComposerEnabled(true);
   playBeep();
+  if (matchedMode === "video") {
+    els.videoStage.classList.remove("hidden");
+    if (localStream) els.localVideo.srcObject = localStream;
+    startPeer(!!initiator).catch(() => addSystem("Video could not start. Text chat still works.", "bad"));
+  } else {
+    els.videoStage.classList.add("hidden");
+  }
 }
 
 function onChatEnded(message, kind, title) {
@@ -292,6 +378,7 @@ function onChatEnded(message, kind, title) {
   searching = false;
   clearTimeout(widenTimer);
   hideTyping();
+  closePeer();
   disarmNext();
   setComposerEnabled(false);
   setStatus(title || "Chat ended", "ended");
@@ -326,7 +413,7 @@ function connect() {
 
     if (pendingSearch) {
       pendingSearch = false;
-      send({ type: "search", interests: parseInterests(), scope, turnstile: turnstileToken });
+      send({ type: "search", interests: parseInterests(), scope, mode, turnstile: turnstileToken });
       clearTimeout(widenTimer);
       widenTimer = setTimeout(() => {
         if (searching) send({ type: "widen" });
@@ -349,7 +436,7 @@ function connect() {
         break;
       case "matched":
         setOnline(data.online);
-        onMatched(data.commonInterests);
+        onMatched(data.commonInterests, data.mode, data.initiator);
         break;
       case "message":
         hideTyping();
@@ -357,6 +444,26 @@ function connect() {
         if (!document.hidden) send({ type: "seen" });
         playBeep();
         if (document.hidden) document.title = "(1) New message — StranMeet";
+        break;
+      case "rtc_offer":
+        if (pc) {
+          pc.setRemoteDescription(data.sdp)
+            .then(() => pc.createAnswer())
+            .then((answer) => pc.setLocalDescription(answer))
+            .then(() => send({ type: "rtc_answer", sdp: pc.localDescription }))
+            .catch(() => {});
+        }
+        break;
+      case "rtc_answer":
+        if (pc) pc.setRemoteDescription(data.sdp).catch(() => {});
+        break;
+      case "rtc_ice":
+        if (pc && data.candidate) pc.addIceCandidate(data.candidate).catch(() => {});
+        break;
+      case "video_reveal":
+        theyRevealed = true;
+        els.blurWait.classList.add("hidden");
+        maybeReveal();
         break;
       case "seen":
         if (lastOwnRow && !lastOwnRow.querySelector(".seen-label")) {
@@ -463,6 +570,34 @@ function renderTurnstile() {
   });
 }
 els.rulesBack.addEventListener("click", showLanding);
+async function ensureCamera() {
+  if (localStream) return true;
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
+      audio: true,
+    });
+    els.previewVideo.srcObject = localStream;
+    els.localVideo.srcObject = localStream;
+    return true;
+  } catch (_) {
+    els.rulesNote.textContent = "Camera/microphone permission is needed for video chat. Please allow it, or choose Text chat.";
+    return false;
+  }
+}
+els.modeText.addEventListener("click", () => {
+  mode = "text";
+  els.modeText.classList.add("selected");
+  els.modeVideo.classList.remove("selected");
+  els.previewWrap.classList.add("hidden");
+});
+els.modeVideo.addEventListener("click", async () => {
+  mode = "video";
+  els.modeVideo.classList.add("selected");
+  els.modeText.classList.remove("selected");
+  els.previewWrap.classList.remove("hidden");
+  await ensureCamera();
+});
 els.ageCheck.addEventListener("change", paintRulesStart);
 els.scopeWorld.addEventListener("click", () => {
   scope = "worldwide";
@@ -474,7 +609,8 @@ els.scopeBd.addEventListener("click", () => {
   els.scopeBd.classList.add("selected");
   els.scopeWorld.classList.remove("selected");
 });
-els.rulesStart.addEventListener("click", () => {
+els.rulesStart.addEventListener("click", async () => {
+  if (mode === "video" && !(await ensureCamera())) return;
   if (!els.ageCheck.checked) { els.rulesNote.textContent = "Please confirm you are 18 or older first."; return; }
   if (!turnstileToken) { els.rulesNote.textContent = "Please wait for the robot check to finish."; return; }
   els.rulesNote.textContent = "";

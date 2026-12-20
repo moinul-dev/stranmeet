@@ -174,6 +174,7 @@ export class Matchmaker {
       lastEndedAt: 0,
       talkAgain: false,
       canTalkAgain: false,
+      mode: "text",
     };
     this.saveMeta(server, meta);
 
@@ -201,6 +202,7 @@ export class Matchmaker {
       if (me.blocked.includes(id) || (them.blocked || []).includes(me.id)) continue;
       if (me.avoidId === id && now < me.avoidUntil) continue;
       if (them.avoidId === me.id && now < them.avoidUntil) continue;
+      if ((me.mode || "text") !== (them.mode || "text")) continue;
       const iAccept = me.scope !== "bd" || them.country === "BD";
       const theyAccept = them.scope !== "bd" || me.country === "BD";
       if (!iAccept || !theyAccept) continue;
@@ -246,8 +248,8 @@ export class Matchmaker {
     this.saveMeta(best, them);
 
     const online = this.onlineCount();
-    this.send(ws, { type: "matched", commonInterests: bestCommon, online });
-    this.send(best, { type: "matched", commonInterests: bestCommon, online });
+    this.send(ws, { type: "matched", commonInterests: bestCommon, online, initiator: true, mode: me.mode || "text" });
+    this.send(best, { type: "matched", commonInterests: bestCommon, online, initiator: false, mode: me.mode || "text" });
   }
 
   /* End the current pairing. Optionally notify the partner. */
@@ -296,7 +298,7 @@ export class Matchmaker {
 
   /* ---------------- Incoming messages ---------------- */
   async webSocketMessage(ws, rawMessage) {
-    if (typeof rawMessage !== "string" || rawMessage.length > 4000) return;
+    if (typeof rawMessage !== "string" || rawMessage.length > 30000) return;
     let data;
     try { data = JSON.parse(rawMessage); } catch (_) { return; }
     if (!data || typeof data.type !== "string") return;
@@ -327,6 +329,7 @@ export class Matchmaker {
           me.verified = true;
         }
         me.scope = data.scope === "bd" ? "bd" : "worldwide";
+        me.mode = data.mode === "video" ? "video" : "text";
         this.saveMeta(ws, me);
         if (me.partnerId) this.endChat(ws, "partner_disconnected");
         this.startSearching(ws, sanitizeInterests(data.interests));
@@ -372,6 +375,16 @@ export class Matchmaker {
         break;
       }
 
+      case "rtc_offer":
+      case "rtc_answer":
+      case "rtc_ice":
+      case "video_reveal": {
+        if (!me.partnerId) return;
+        const partner = this.sessions.get(me.partnerId);
+        if (partner) this.send(partner, data);
+        break;
+      }
+
       case "seen": {
         if (!me.partnerId) return;
         const partner = this.sessions.get(me.partnerId);
@@ -406,8 +419,8 @@ export class Matchmaker {
           this.saveMeta(ws, me);
           this.saveMeta(partner, them);
           const online = this.onlineCount();
-          this.send(ws, { type: "matched", commonInterests: [], online, talkAgain: true });
-          this.send(partner, { type: "matched", commonInterests: [], online, talkAgain: true });
+          this.send(ws, { type: "matched", commonInterests: [], online, talkAgain: true, initiator: true, mode: me.mode || "text" });
+          this.send(partner, { type: "matched", commonInterests: [], online, talkAgain: true, initiator: false, mode: me.mode || "text" });
         } else {
           this.send(ws, { type: "talk_again_waiting" });
           this.send(partner, { type: "talk_again_requested" });
