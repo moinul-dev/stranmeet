@@ -78,6 +78,11 @@ const els = {
   languageSelect: $("languageSelect"),
   chipRow: $("chipRow"),
   reportDialog: $("reportDialog"),
+  partnerBar: $("partnerBar"),
+  partnerInfo: $("partnerInfo"),
+  fullscreenBtn: $("fullscreenBtn"),
+  bigNextBtn: $("bigNextBtn"),
+  bigStopBtn: $("bigStopBtn"),
 };
 
 /* ---------------- State ---------------- */
@@ -374,7 +379,11 @@ const ICEBREAKERS = [
   "Icebreaker: what made you smile today?",
   "Icebreaker: morning person or night owl?",
 ];
-function onMatched(commonInterests, matchedMode, initiator) {
+function flagEmoji(code) {
+  if (!code || code.length !== 2) return "🌍";
+  return String.fromCodePoint(...[...code.toUpperCase()].map((ch) => 127397 + ch.charCodeAt(0)));
+}
+function onMatched(commonInterests, matchedMode, initiator, partnerCountry) {
   searching = false;
   inChat = true;
   clearTimeout(widenTimer);
@@ -385,6 +394,9 @@ function onMatched(commonInterests, matchedMode, initiator) {
     addSystem("Connected! You both like: " + commonInterests.join(", ") + " 🎉 Say hi!", "good");
   addSystem(ICEBREAKERS[Math.floor(Math.random() * ICEBREAKERS.length)]);
   roomCode = "";
+  els.partnerBar.classList.remove("hidden");
+  els.partnerInfo.textContent = flagEmoji(partnerCountry) + " Stranger" +
+    (commonInterests && commonInterests.length ? " · likes " + commonInterests.join(", ") : "");
   } else {
     addSystem("You are now chatting with a stranger. Say hi!", "good");
   }
@@ -400,6 +412,7 @@ function onMatched(commonInterests, matchedMode, initiator) {
 }
 
 function onChatEnded(message, kind, title) {
+  els.partnerBar.classList.add("hidden");
   const wasActive = inChat || searching;
   inChat = false;
   searching = false;
@@ -464,7 +477,7 @@ function connect() {
         break;
       case "matched":
         setOnline(data.online);
-        onMatched(data.commonInterests, data.mode, data.initiator);
+        onMatched(data.commonInterests, data.mode, data.initiator, data.partnerCountry);
         break;
       case "message":
         hideTyping();
@@ -928,3 +941,12 @@ els.countrySelect.addEventListener("change", () => {
 els.scopeBd.addEventListener("click", () => { els.countrySelect.value = ""; });
 // Close emoji picker when sending
 els.composer.addEventListener("submit", () => els.emojiPicker.classList.add("hidden"));
+
+// Big OmeTV/Chatroulette-style controls
+els.bigNextBtn.addEventListener("click", () => els.nextBtn.click());
+els.bigStopBtn.addEventListener("click", () => els.stopBtn.click());
+els.fullscreenBtn.addEventListener("click", () => {
+  const el = els.videoStage.classList.contains("hidden") ? els.chat : els.videoStage;
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+});

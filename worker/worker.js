@@ -270,8 +270,8 @@ export class Matchmaker {
     this.saveMeta(best, them);
 
     const online = this.onlineCount();
-    this.send(ws, { type: "matched", commonInterests: bestCommon, online, initiator: true, mode: me.mode || "text" });
-    this.send(best, { type: "matched", commonInterests: bestCommon, online, initiator: false, mode: me.mode || "text" });
+    this.send(ws, { type: "matched", commonInterests: bestCommon, online, initiator: true, mode: me.mode || "text", partnerCountry: them.country || "" });
+    this.send(best, { type: "matched", commonInterests: bestCommon, online, initiator: false, mode: me.mode || "text", partnerCountry: me.country || "" });
   }
 
   /* End the current pairing. Optionally notify the partner. */
