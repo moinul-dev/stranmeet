@@ -21,6 +21,8 @@ const PROFANITY = [
 ];
 const PROFANITY_RE = new RegExp("\\b(" + PROFANITY.join("|") + ")\\b", "gi");
 
+const LINK_OR_PHONE = /(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|me|tv|xyz|top|site|online|live|app|chat|bd|in|co)\b|\+?\d[\d\s-]{6,}\d)/i;
+
 function maskProfanity(text) {
   return text.replace(PROFANITY_RE, (word) => "*".repeat(word.length));
 }
@@ -177,6 +179,15 @@ export class Matchmaker {
       mode: "text",
     };
     this.saveMeta(server, meta);
+
+    // Automatic ban check (hashed IP only, stored in this object)
+    try {
+      const ban = await this.state.storage.get("ban:" + ipHash);
+      if (ban && ban.until > Date.now()) {
+        this.send(server, { type: "banned", until: ban.until });
+        try { server.close(1008, "Banned"); } catch (_) { /* ignore */ }
+      }
+    } catch (_) { /* storage unavailable: fail open */ }
 
     this.send(server, { type: "welcome", online: this.onlineCount() });
     this.broadcastOnline(false);
@@ -363,6 +374,10 @@ export class Matchmaker {
           this.send(ws, { type: "notice", text: "Please do not repeat the same message." });
           return;
         }
+        if (LINK_OR_PHONE.test(text)) {
+          this.send(ws, { type: "notice", text: "Links and phone numbers are not allowed on StranMeet. Your message was not sent." });
+          return;
+        }
         me.msgTimes.push(now);
         me.lastText = text;
         me.lastTextAt = now;
@@ -472,13 +487,25 @@ export class Matchmaker {
           const them = this.meta(partner);
           them.reports = (them.reports || 0) + 1;
           this.saveMeta(partner, them);
-          if (them.reports >= 3) {
-            this.send(partner, {
-              type: "error",
-              text: "You have been reported multiple times and disconnected. Please follow the community guidelines.",
-            });
-            try { partner.close(1008, "Reported multiple times"); } catch (_) { /* ignore */ }
-          }
+          // Persistent auto-ban: 3+ reports from different people in 24h.
+          // Only a hashed IP + timestamps are stored, never messages/video.
+          try {
+            const key = "ban:" + them.ipHash;
+            const rec = (await this.state.storage.get(key)) || { reports: [], banCount: 0, until: 0 };
+            rec.reports = (rec.reports || []).filter((r) => now - r.at < 24 * 3600 * 1000);
+            if (!rec.reports.some((r) => r.by === me.ipHash)) {
+              rec.reports.push({ at: now, by: me.ipHash });
+            }
+            if (rec.reports.length >= 3 && rec.until <= now) {
+              rec.banCount = (rec.banCount || 0) + 1;
+              const days = Math.min(7, Math.pow(2, rec.banCount - 1));
+              rec.until = now + days * 24 * 3600 * 1000;
+              rec.reports = [];
+              this.send(partner, { type: "banned", until: rec.until });
+              try { partner.close(1008, "Banned after multiple reports"); } catch (_) { /* ignore */ }
+            }
+            await this.state.storage.put(key, rec);
+          } catch (_) { /* storage unavailable: session report still counted */ }
         }
 
         this.startSearching(ws, null);

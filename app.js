@@ -487,6 +487,14 @@ function connect() {
       case "typing":
         if (inChat) showTyping();
         break;
+      case "banned": {
+        searching = false;
+        inChat = false;
+        showRules();
+        const when = data.until ? new Date(data.until).toLocaleString() : "";
+        els.rulesNote.textContent = "You are banned from StranMeet for breaking the rules" + (when ? " until " + when + "." : ".");
+        break;
+      }
       case "verify_failed":
         searching = false;
         turnstileToken = "";
