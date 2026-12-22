@@ -177,6 +177,9 @@ export class Matchmaker {
       talkAgain: false,
       canTalkAgain: false,
       mode: "text",
+      room: "",
+      countryPref: "",
+      language: "",
     };
     this.saveMeta(server, meta);
 
@@ -214,6 +217,13 @@ export class Matchmaker {
       if (me.avoidId === id && now < me.avoidUntil) continue;
       if (them.avoidId === me.id && now < them.avoidUntil) continue;
       if ((me.mode || "text") !== (them.mode || "text")) continue;
+      // Friend invite rooms only match inside the same room
+      if ((me.room || "") !== (them.room || "")) continue;
+      if (me.room) { /* same room: skip scope/country/language filters */ }
+      else {
+        if (me.countryPref && them.country !== me.countryPref) continue;
+        if (them.countryPref && me.country !== them.countryPref) continue;
+      }
       const iAccept = me.scope !== "bd" || them.country === "BD";
       const theyAccept = them.scope !== "bd" || me.country === "BD";
       if (!iAccept || !theyAccept) continue;
@@ -227,7 +237,8 @@ export class Matchmaker {
       if (!acceptable) continue;
 
       // More shared interests wins; ties go to whoever waited longest.
-      const score = common.length * 1e13 - (them.searchSince || 0);
+      const langBonus = me.language && me.language === them.language ? 5e12 : 0;
+      const score = common.length * 1e13 + langBonus - (them.searchSince || 0);
       if (score > bestScore) {
         best = other;
         bestScore = score;
@@ -341,6 +352,9 @@ export class Matchmaker {
         }
         me.scope = data.scope === "bd" ? "bd" : "worldwide";
         me.mode = data.mode === "video" ? "video" : "text";
+        me.room = typeof data.room === "string" ? data.room.replace(/[^a-zA-Z0-9]/g, "").slice(0, 16) : "";
+        me.countryPref = typeof data.countryPref === "string" ? data.countryPref.slice(0, 2).toUpperCase() : "";
+        me.language = typeof data.language === "string" ? data.language.slice(0, 5).toLowerCase() : "";
         this.saveMeta(ws, me);
         if (me.partnerId) this.endChat(ws, "partner_disconnected");
         this.startSearching(ws, sanitizeInterests(data.interests));
@@ -494,7 +508,7 @@ export class Matchmaker {
             const rec = (await this.state.storage.get(key)) || { reports: [], banCount: 0, until: 0 };
             rec.reports = (rec.reports || []).filter((r) => now - r.at < 24 * 3600 * 1000);
             if (!rec.reports.some((r) => r.by === me.ipHash)) {
-              rec.reports.push({ at: now, by: me.ipHash });
+              rec.reports.push({ at: now, by: me.ipHash, reason: typeof data.reason === "string" ? data.reason.slice(0, 20) : "other" });
             }
             if (rec.reports.length >= 3 && rec.until <= now) {
               rec.banCount = (rec.banCount || 0) + 1;

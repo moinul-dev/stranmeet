@@ -67,6 +67,17 @@ const els = {
   blurWait: $("blurWait"),
   micBtn: $("micBtn"),
   camBtn: $("camBtn"),
+  flipBtn: $("flipBtn"),
+  emojiBtn: $("emojiBtn"),
+  emojiPicker: $("emojiPicker"),
+  friendBtn: $("friendBtn"),
+  friendNote: $("friendNote"),
+  shareBtn: $("shareBtn"),
+  installBtn: $("installBtn"),
+  countrySelect: $("countrySelect"),
+  languageSelect: $("languageSelect"),
+  chipRow: $("chipRow"),
+  reportDialog: $("reportDialog"),
 };
 
 /* ---------------- State ---------------- */
@@ -94,6 +105,8 @@ let pc = null;
 let iRevealed = false;
 let theyRevealed = false;
 let reportArmed = false;
+let roomCode = new URLSearchParams(location.search).get("room") || "";
+let facingMode = "user";
 let reportArmTimer = null;
 const originalTitle = document.title;
 
@@ -276,7 +289,8 @@ function beginSearch(clearChat, serverAlreadySearching) {
   // After Next / Report / Block the server already put us back in
   // the queue, so sending "search" again would break a fresh match.
   if (!serverAlreadySearching) {
-    send({ type: "search", interests: parseInterests(), scope, mode, turnstile: turnstileToken });
+    send({ type: "search", interests: parseInterests(), scope, mode, turnstile: turnstileToken,
+      room: roomCode, countryPref: els.countrySelect.value, language: els.languageSelect.value });
   }
 
   // Interest match first; after 7 seconds accept anyone.
@@ -349,6 +363,16 @@ els.camBtn.addEventListener("click", () => {
   els.camBtn.classList.toggle("off", !track.enabled);
 });
 
+const ICEBREAKERS = [
+  "Icebreaker: what is your favourite food?",
+  "Icebreaker: beach or mountains?",
+  "Icebreaker: what song is stuck in your head?",
+  "Icebreaker: tea or coffee?",
+  "Icebreaker: what is your dream country to visit?",
+  "Icebreaker: cats or dogs?",
+  "Icebreaker: what made you smile today?",
+  "Icebreaker: morning person or night owl?",
+];
 function onMatched(commonInterests, matchedMode, initiator) {
   searching = false;
   inChat = true;
@@ -358,6 +382,7 @@ function onMatched(commonInterests, matchedMode, initiator) {
   setStatus("Chatting with a stranger", "connected");
   if (commonInterests && commonInterests.length) {
     addSystem("Connected! You both like: " + commonInterests.join(", ") + " 🎉 Say hi!", "good");
+  addSystem(ICEBREAKERS[Math.floor(Math.random() * ICEBREAKERS.length)]);
   } else {
     addSystem("You are now chatting with a stranger. Say hi!", "good");
   }
@@ -413,7 +438,8 @@ function connect() {
 
     if (pendingSearch) {
       pendingSearch = false;
-      send({ type: "search", interests: parseInterests(), scope, mode, turnstile: turnstileToken });
+      send({ type: "search", interests: parseInterests(), scope, mode, turnstile: turnstileToken,
+      room: roomCode, countryPref: els.countrySelect.value, language: els.languageSelect.value });
       clearTimeout(widenTimer);
       widenTimer = setTimeout(() => {
         if (searching) send({ type: "widen" });
@@ -705,28 +731,20 @@ els.brandHome.addEventListener("click", (e) => {
   showLanding();
 });
 
-/* Report needs a second click to confirm (prevents accidents) */
+/* Report with a reason */
 els.reportBtn.addEventListener("click", () => {
   els.chatMenu.classList.add("hidden");
   if (!inChat) return;
-  if (!reportArmed) {
-    reportArmed = true;
-    els.reportBtn.textContent = "Confirm report?";
-    els.reportBtn.classList.add("confirming");
-    reportArmTimer = setTimeout(resetReportBtn, 3500);
-    return;
-  }
-  resetReportBtn();
-  send({ type: "report" });
-  addSystem("Thanks — that stranger was reported and disconnected.", "good");
-  beginSearch(false, true);
+  if (els.reportDialog.showModal) els.reportDialog.showModal();
 });
-function resetReportBtn() {
-  reportArmed = false;
-  clearTimeout(reportArmTimer);
-  els.reportBtn.textContent = "Report stranger";
-  els.reportBtn.classList.remove("confirming");
-}
+els.reportDialog.querySelectorAll("[data-reason]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    els.reportDialog.close();
+    send({ type: "report", reason: btn.dataset.reason });
+    addSystem("Thanks — that stranger was reported and disconnected.", "good");
+    beginSearch(false, true);
+  });
+});
 
 els.blockBtn.addEventListener("click", () => {
   els.chatMenu.classList.add("hidden");
@@ -816,3 +834,84 @@ document.querySelectorAll("[data-close-dialog]").forEach((btn) => {
 
 /* ---------------- Start ---------------- */
 connect(); // connect immediately so the online counter is live
+
+/* ---------------- Feature pack wiring ---------------- */
+// Interest chips
+els.chipRow.querySelectorAll(".chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    chip.classList.toggle("selected");
+    const chosen = [...els.chipRow.querySelectorAll(".chip.selected")].map((c) => c.textContent);
+    const typed = els.rulesInterests.value.split(",").map((s) => s.trim()).filter(Boolean)
+      .filter((s) => ![...els.chipRow.querySelectorAll(".chip")].some((c) => c.textContent === s));
+    els.rulesInterests.value = [...typed, ...chosen].join(", ");
+  });
+});
+
+// Friend invite link
+els.friendBtn.addEventListener("click", async () => {
+  if (!roomCode) roomCode = Math.random().toString(36).slice(2, 8).toUpperCase();
+  const link = location.origin + "/?room=" + roomCode;
+  try {
+    await navigator.clipboard.writeText(link);
+    els.friendNote.textContent = "Invite link copied! Send it to your friend, then press Start a chat.";
+  } catch (_) {
+    els.friendNote.textContent = "Your invite link: " + link;
+  }
+});
+if (roomCode) {
+  els.friendNote.textContent = "You opened a friend invite. Press Start a chat to connect with your friend.";
+}
+
+// Share
+els.shareBtn.addEventListener("click", async () => {
+  const data = { title: "StranMeet", text: "Talk to a random stranger — free anonymous text & video chat!", url: "https://stranmeet.pages.dev" };
+  if (navigator.share) { try { await navigator.share(data); } catch (_) {} }
+  else {
+    try { await navigator.clipboard.writeText(data.url); els.friendNote.textContent = "Link copied — share it anywhere!"; } catch (_) {}
+  }
+});
+
+// PWA install
+let deferredInstall = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault(); deferredInstall = e; els.installBtn.classList.remove("hidden");
+});
+els.installBtn.addEventListener("click", async () => {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  await deferredInstall.userChoice;
+  deferredInstall = null; els.installBtn.classList.add("hidden");
+});
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+
+// Emoji picker
+const EMOJIS = ["😀","😂","😍","😎","🤔","😢","😡","👍","👎","🙏","🔥","❤️","🎉","👋","🤣","😴","🥳","💯","👀","🙌"];
+EMOJIS.forEach((e) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = e;
+  b.addEventListener("click", () => { els.messageInput.value += e; els.messageInput.focus(); });
+  els.emojiPicker.appendChild(b);
+});
+els.emojiBtn.addEventListener("click", () => els.emojiPicker.classList.toggle("hidden"));
+
+// Camera flip
+els.flipBtn.addEventListener("click", async () => {
+  facingMode = facingMode === "user" ? "environment" : "user";
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: true,
+    });
+    const old = localStream;
+    localStream = stream;
+    els.localVideo.srcObject = stream;
+    els.previewVideo.srcObject = stream;
+    if (pc) {
+      const track = stream.getVideoTracks()[0];
+      const sender = pc.getSenders().find((s) => s.track && s.track.kind === "video");
+      if (sender && track) await sender.replaceTrack(track);
+    }
+    if (old) old.getTracks().forEach((t) => t.stop());
+  } catch (_) {
+    addSystem("Could not flip the camera on this device.", "bad");
+  }
+});

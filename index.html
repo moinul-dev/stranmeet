@@ -8,6 +8,9 @@
   <meta name="keywords" content="talk to strangers, anonymous chat, random chat, stranger chat, omegle alternative, chat with strangers worldwide" />
   <meta name="robots" content="index, follow" />
   <meta name="google-site-verification" content="nqCbegfao3NPFhlp2TiAziaG8cmfxYkfELLgqyzS8A8" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#17101f" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
   <link rel="canonical" href="https://stranmeet.pages.dev/" />
   <meta property="og:url" content="https://stranmeet.pages.dev/" />
   <meta property="og:site_name" content="StranMeet" />
@@ -73,6 +76,12 @@
         <span class="start-pill">Start a chat&nbsp;&nbsp;→</span>
       </button>
       <p class="start-note" id="startNote" role="status"></p>
+      <div class="landing-actions">
+        <button id="friendBtn" class="ghost-btn" type="button">👥 Chat with a friend</button>
+        <button id="shareBtn" class="ghost-btn" type="button">↗ Share</button>
+        <button id="installBtn" class="ghost-btn hidden" type="button">⬇ Install app</button>
+      </div>
+      <p class="start-note" id="friendNote" role="status"></p>
 
       <div class="badge">
         <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z" fill="currentColor"/></svg>
@@ -131,7 +140,31 @@
           <button id="scopeWorld" class="scope-btn selected" type="button">🌍 Worldwide</button>
           <button id="scopeBd" class="scope-btn" type="button">🇧🇩 Bangladesh only</button>
         </div>
-        <p class="rules-label" style="margin-top:16px">Match by interests <span class="optional">(optional)</span></p>
+        <div class="pref-row">
+          <select id="countrySelect" class="pref-select" aria-label="Country">
+            <option value="">🌍 Any country</option><option value="BD">🇧🇩 Bangladesh</option>
+            <option value="IN">🇮🇳 India</option><option value="PK">🇵🇰 Pakistan</option>
+            <option value="US">🇺🇸 USA</option><option value="GB">🇬🇧 UK</option>
+            <option value="SA">🇸🇦 Saudi Arabia</option><option value="AE">🇦🇪 UAE</option>
+            <option value="MY">🇲🇾 Malaysia</option><option value="ID">🇮🇩 Indonesia</option>
+            <option value="PH">🇵🇭 Philippines</option><option value="NP">🇳🇵 Nepal</option>
+            <option value="LK">🇱🇰 Sri Lanka</option><option value="EG">🇪🇬 Egypt</option>
+            <option value="TR">🇹🇷 Türkiye</option><option value="BR">🇧🇷 Brazil</option>
+          </select>
+          <select id="languageSelect" class="pref-select" aria-label="Language">
+            <option value="">🗣 Any language</option><option value="bn">বাংলা</option>
+            <option value="en">English</option><option value="hi">हिन्दी</option>
+            <option value="ur">اردو</option><option value="ar">العربية</option>
+            <option value="es">Español</option><option value="pt">Português</option>
+          </select>
+        </div>
+        <p class="rules-label" style="margin-top:12px">Match by interests <span class="optional">(optional)</span></p>
+        <div class="chip-row" id="chipRow">
+          <button class="chip" type="button">gaming</button><button class="chip" type="button">music</button>
+          <button class="chip" type="button">football</button><button class="chip" type="button">movies</button>
+          <button class="chip" type="button">anime</button><button class="chip" type="button">travel</button>
+          <button class="chip" type="button">food</button><button class="chip" type="button">study</button>
+        </div>
         <input id="rulesInterests" class="text-input" type="text" maxlength="120" autocomplete="off"
           placeholder="gaming, music, movies" aria-label="Your interests, separated by commas" />
       </div>
@@ -179,6 +212,7 @@
         <div class="video-controls">
           <button id="micBtn" type="button" title="Mute microphone">🎤</button>
           <button id="camBtn" type="button" title="Turn camera off">📹</button>
+          <button id="flipBtn" type="button" title="Flip camera">🔄</button>
         </div>
       </div>
 
@@ -203,10 +237,12 @@
 
       <form id="composer" class="composer" autocomplete="off">
         <button id="nextBtn" class="control-btn next" type="button" title="Next stranger (or press Esc twice)">Next ⏭</button>
+        <button id="emojiBtn" class="control-btn" type="button" title="Emoji">😊</button>
         <input id="messageInput" class="message-input" type="text" maxlength="1000"
           placeholder="Type a message" aria-label="Type a message" disabled />
         <button id="sendBtn" class="send-circle" type="submit" disabled aria-label="Send">➤</button>
       </form>
+      <div id="emojiPicker" class="emoji-picker hidden"></div>
       <p class="chat-hint">Tip: press <kbd>Esc</kbd> twice to jump to the next stranger.</p>
     </section>
 
@@ -220,6 +256,20 @@
       <button class="footer-link" id="privacyLink" type="button">Privacy</button>
     </footer>
   </main>
+
+  <dialog id="reportDialog" class="modal">
+    <h2>Report stranger</h2>
+    <p>Why are you reporting this person?</p>
+    <div class="report-reasons">
+      <button type="button" data-reason="nudity">Nudity / sexual</button>
+      <button type="button" data-reason="minor">Looks under 18</button>
+      <button type="button" data-reason="abuse">Insults / threats</button>
+      <button type="button" data-reason="spam">Spam / ads / links</button>
+      <button type="button" data-reason="fake">Fake video / screen</button>
+      <button type="button" data-reason="other">Other</button>
+    </div>
+    <button class="modal-btn" data-close-dialog type="button">Cancel</button>
+  </dialog>
 
   <dialog id="aboutDialog" class="modal">
     <h2>About StranMeet</h2>
