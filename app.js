@@ -107,6 +107,7 @@ let theyRevealed = false;
 let reportArmed = false;
 let roomCode = new URLSearchParams(location.search).get("room") || "";
 let facingMode = "user";
+let isBanned = false;
 let reportArmTimer = null;
 const originalTitle = document.title;
 
@@ -296,7 +297,7 @@ function beginSearch(clearChat, serverAlreadySearching) {
   // Interest match first; after 7 seconds accept anyone.
   clearTimeout(widenTimer);
   widenTimer = setTimeout(() => {
-    if (searching) send({ type: "widen" });
+    if (searching && !roomCode) send({ type: "widen" });
   }, 7000);
 }
 
@@ -383,6 +384,7 @@ function onMatched(commonInterests, matchedMode, initiator) {
   if (commonInterests && commonInterests.length) {
     addSystem("Connected! You both like: " + commonInterests.join(", ") + " 🎉 Say hi!", "good");
   addSystem(ICEBREAKERS[Math.floor(Math.random() * ICEBREAKERS.length)]);
+  roomCode = "";
   } else {
     addSystem("You are now chatting with a stranger. Say hi!", "good");
   }
@@ -514,6 +516,7 @@ function connect() {
         if (inChat) showTyping();
         break;
       case "banned": {
+        isBanned = true;
         searching = false;
         inChat = false;
         showRules();
@@ -558,7 +561,7 @@ function connect() {
     } else {
       els.onlineCount.textContent = "Reconnecting…";
     }
-    scheduleReconnect();
+    if (!isBanned) scheduleReconnect();
   });
 
   ws.addEventListener("error", () => {
@@ -896,6 +899,7 @@ els.emojiBtn.addEventListener("click", () => els.emojiPicker.classList.toggle("h
 
 // Camera flip
 els.flipBtn.addEventListener("click", async () => {
+  if (!localStream) { addSystem("Turn your camera on first.", "bad"); return; }
   facingMode = facingMode === "user" ? "environment" : "user";
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
@@ -915,3 +919,12 @@ els.flipBtn.addEventListener("click", async () => {
     addSystem("Could not flip the camera on this device.", "bad");
   }
 });
+
+// Country preference and Bangladesh-only scope must not fight each other
+els.countrySelect.addEventListener("change", () => {
+  if (els.countrySelect.value) { scope = "worldwide";
+    els.scopeWorld.classList.add("selected"); els.scopeBd.classList.remove("selected"); }
+});
+els.scopeBd.addEventListener("click", () => { els.countrySelect.value = ""; });
+// Close emoji picker when sending
+els.composer.addEventListener("submit", () => els.emojiPicker.classList.add("hidden"));
