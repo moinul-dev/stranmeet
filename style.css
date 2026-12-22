@@ -796,3 +796,141 @@ h1{letter-spacing:-.02em}
 .big-btn:hover{transform:translateY(-2px)}
 .big-btn:active{transform:translateY(0)}
 @media (max-width:600px){.video-stage{aspect-ratio:4/5}.big-btn{padding:14px;font-size:1rem}}
+
+/* ---- QA polish 2026-12-23 ---- */
+/* Dialogs must never clip off-screen: cap height and scroll inside */
+.modal{max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+/* Chat column: messages shrink instead of overflowing under the typing row */
+.messages{min-height:0;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+.chat-card{min-height:0}
+.video-stage{max-height:44dvh}
+@media (max-height:820px){.video-stage{max-height:38dvh}}
+/* Emoji button had the browser-default white face */
+#emojiBtn{background:var(--input-bg);color:var(--text);padding:0 14px}
+.big-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.partner-bar{gap:10px}
+.partner-bar span{min-width:0}
+/* Sound/theme toggles: visible pill so they read as buttons over any screen */
+.icon-btn{background:var(--card);border:1px solid var(--border);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+::selection{background:rgba(255,180,84,.4)}
+/* Before-you-start on desktop: rules + options side by side, Start on one screen */
+@media (min-width:900px){
+  .rules-wrap{max-width:920px;display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;align-items:start}
+  .rules-head,.rules-note,.age-row,.turnstile-box,#rulesNote,.rules-start{grid-column:1/-1}
+  .rules-head{margin-bottom:2px}
+  .rules-note{margin:0 4px;text-align:center}
+  .age-row{margin-top:0}
+  .turnstile-box{margin-top:0}
+}
+/* Before-you-start on phones: compact so age tick + Start stay on one screen */
+@media (max-width:600px){
+  .page:has(#rulesScreen:not(.hidden)){padding:12px 12px 10px}
+  .rules-head{margin-bottom:8px}
+  .rules-head h2{font-size:1.22rem}
+  .rules-card{padding:2px 14px;border-radius:18px}
+  .rule-row{padding:5px 0;gap:10px}
+  .rule-tag{width:62px;font-size:.6rem;padding:3px 0}
+  .rule-row p{font-size:.82rem;line-height:1.3}
+  .rules-note{margin:7px 4px;font-size:.8rem}
+  .rules-label{margin:10px 0 7px !important;font-size:.92rem}
+  .scope-btn{padding:9px 6px;font-size:.9rem}
+  .pref-row{margin-top:8px}
+  .pref-select{padding:8px;font-size:.88rem}
+  .chip-row{margin-bottom:8px}
+  .chip{padding:5px 11px;font-size:.84rem}
+  .rules-card .text-input{padding:9px 13px;margin-bottom:12px;font-size:.92rem}
+  .age-row{padding:10px 14px;margin-top:9px;font-size:.9rem}
+  .turnstile-box{margin-top:6px;min-height:52px}
+  .turnstile-box>div{transform:scale(.8)}
+  .rules-start{height:48px}
+  .composer .control-btn.next{padding:0 12px}
+  #emojiBtn{padding:0 10px}
+  .message-input{padding:12px 8px}
+}
+/* Landing with interests open on a phone: tighten so it still fits one screen */
+@media (max-width:600px){
+  body:has(#interestsWrap:not(.hidden)) .checklist{display:none}
+  body:has(#interestsWrap:not(.hidden)) .badge{margin-top:9px}
+  body:has(#interestsWrap:not(.hidden)) .disclaimer{margin-top:11px;font-size:.82rem;line-height:1.5}
+  body:has(#interestsWrap:not(.hidden)) .online-row{margin:14px 0 12px}
+}
+
+/* QA polish round 2: explicit desktop grid placement (note sits between cards in DOM) */
+@media (min-width:900px){
+  .rules-wrap>*:nth-child(2){grid-area:2/1}
+  .rules-wrap>*:nth-child(4){grid-area:2/2}
+  .rules-wrap>*:nth-child(3){grid-area:3/1/3/-1}
+  .page{padding-top:16px;padding-bottom:12px}
+}
+/* Phones: rules in two columns so the whole start page fits one screen */
+@media (max-width:600px){
+  .rules-card:has(.rule-row){display:grid;grid-template-columns:1fr 1fr;gap:0 14px;padding:6px 14px}
+  .rule-row{flex-direction:column;align-items:flex-start;gap:4px;padding:7px 0}
+  .rule-tag{width:auto;padding:3px 9px}
+  .rule-row p{font-size:.8rem}
+  .rules-note{display:none}
+}
+
+/* QA polish round 3: age + robot-check + Start as one CTA bar */
+.rules-cta{display:flex;flex-direction:column}
+@media (min-width:900px){
+  .rules-cta{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 16px}
+  .rules-cta .age-row{flex:1;margin-top:0}
+  .rules-cta .turnstile-box{margin-top:0}
+  .rules-cta .rules-start{width:280px;margin-top:0}
+  .rules-cta #rulesNote{flex-basis:100%;order:4;text-align:center;margin:0}
+}
+@media (max-width:600px){
+  .rules-cta{position:sticky;bottom:0;z-index:4;margin-top:9px;padding:12px 0 4px;
+    background:linear-gradient(180deg,transparent,var(--bg) 22%)}
+  .rules-cta .age-row{margin-top:0}
+  .rule-row p{font-size:.78rem}
+  .rule-row{padding:6px 0}
+  .scope-btn{padding:8px 6px}
+}
+
+/* QA polish round 4: fit phone start page fully; roomier desktop video chat */
+@media (max-width:600px){
+  .page:has(#rulesScreen:not(.hidden)){padding-top:10px}
+  .rules-head h2{font-size:1.15rem}
+  .back-btn{width:32px;height:32px}
+  .rule-row{padding:5px 0}
+  .rule-row p{font-size:.75rem;line-height:1.25}
+  .rules-label{margin:8px 0 6px !important;font-size:.88rem}
+  .scope-btn{padding:7px 6px;font-size:.88rem}
+  .pref-row{margin-top:7px}
+  .pref-select{padding:6px 8px}
+  .chip-row{gap:5px;margin-bottom:7px}
+  .chip{padding:4px 10px;font-size:.8rem}
+  .rules-card .text-input{padding:8px 12px;margin-bottom:10px}
+  .rules-cta{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+  .rules-cta .age-row{grid-column:1/-1;padding:8px 12px;font-size:.86rem}
+  .rules-cta .turnstile-box{margin-top:0;min-height:44px;justify-content:flex-start;overflow:hidden}
+  .rules-cta .turnstile-box>div{transform:scale(.58);transform-origin:left top}
+  .rules-cta .rules-start{height:46px;margin-top:0;font-size:1rem}
+  .rules-cta #rulesNote{grid-column:1/-1;margin:0}
+}
+@media (min-width:900px){
+  .video-stage{max-height:40dvh}
+  .chat-card{height:calc(100dvh - 64px)}
+}
+
+/* QA polish round 5: last phone trim so start page needs no scroll at 390x844 */
+@media (max-width:600px){
+  .rules-cta{padding-top:6px;margin-top:7px}
+  .rules-cta .age-row{border:1px solid var(--border)}
+  .rules-head{margin-bottom:6px}
+  .scope-row{gap:8px}
+  .rules-card .text-input{margin-bottom:8px}
+  .page:has(#rulesScreen:not(.hidden)){padding-bottom:6px}
+}
+.modal h2:focus{outline:none}
+@media (max-width:600px){
+  .rule-row{padding:4px 0}
+  .rules-label{margin:7px 0 5px !important}
+  .scope-btn{padding:6px}
+  .pref-row{margin-top:6px}
+  .rules-cta .age-row{padding:7px 12px}
+  .rules-cta .turnstile-box{min-height:40px}
+  .rules-cta .rules-start{height:44px}
+}

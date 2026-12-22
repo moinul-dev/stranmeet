@@ -27,7 +27,6 @@
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
   }
   </script>
-  <meta name="theme-color" content="#17101f" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="StranMeet — Talk to a Random Stranger" />
   <meta property="og:description" content="Instant, anonymous 1-on-1 text and video chat with people from all over the world. No sign-up needed." />
@@ -168,6 +167,7 @@
         <input id="rulesInterests" class="text-input" type="text" maxlength="120" autocomplete="off"
           placeholder="gaming, music, movies" aria-label="Your interests, separated by commas" />
       </div>
+      <div class="rules-cta">
       <label class="age-row" id="ageRow">
         <input type="checkbox" id="ageCheck" />
         <span>I am <strong>18 or older</strong> and I agree to the rules, <button class="inline-link" id="termsLink2" type="button">Terms</button> and <button class="inline-link" id="privacyLink2" type="button">Privacy</button>.</span>
@@ -175,6 +175,7 @@
       <div class="turnstile-box"><div id="turnstileWidget"></div></div>
       <p class="start-note" id="rulesNote" role="status"></p>
       <button id="rulesStartBtn" class="rules-start" type="button" disabled>Start chatting</button>
+      </div>
     </section>
 
     <section id="chatScreen" class="card chat-card hidden" aria-label="Chat">
@@ -264,7 +265,7 @@
   </main>
 
   <dialog id="reportDialog" class="modal">
-    <h2>Report stranger</h2>
+    <h2 tabindex="-1" autofocus>Report stranger</h2>
     <p>Why are you reporting this person?</p>
     <div class="report-reasons">
       <button type="button" data-reason="nudity">Nudity / sexual</button>
@@ -278,7 +279,7 @@
   </dialog>
 
   <dialog id="aboutDialog" class="modal">
-    <h2>About StranMeet</h2>
+    <h2 tabindex="-1" autofocus>About StranMeet</h2>
     <p>StranMeet is a free, anonymous text and video chat that pairs you with one random stranger from anywhere in the world.</p>
     <ul>
       <li>No sign-up, no profile, no app to install.</li>
@@ -290,7 +291,7 @@
   </dialog>
 
   <dialog id="helpDialog" class="modal">
-    <h2>Help</h2>
+    <h2 tabindex="-1" autofocus>Help</h2>
     <ul>
       <li><strong>How do I start?</strong> Press “Start chatting” and we connect you with a random stranger.</li>
       <li><strong>How do I get a new stranger?</strong> Press Next, or press Esc twice.</li>
@@ -302,7 +303,7 @@
   </dialog>
 
   <dialog id="termsDialog" class="modal">
-    <h2>Terms of use</h2>
+    <h2 tabindex="-1" autofocus>Terms of use</h2>
     <p>StranMeet is a free, anonymous text and video chat that pairs you with a random stranger. By using it you agree that:</p>
     <ul>
       <li>You are 18 years or older. Minors are banned, even with a parent's permission.</li>
@@ -320,7 +321,7 @@
   </dialog>
 
   <dialog id="privacyDialog" class="modal">
-    <h2>Privacy</h2>
+    <h2 tabindex="-1" autofocus>Privacy</h2>
     <ul>
       <li>No account is created and no profile is stored.</li>
       <li>Messages are relayed in real time and are <strong>not saved</strong> in any database.</li>
