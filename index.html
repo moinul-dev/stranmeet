@@ -53,14 +53,10 @@
   <main class="page">
     <section id="landingScreen" class="card landing">
       <div class="brand-block">
-        <svg class="logo-mark" viewBox="0 0 72 54" width="62" height="47" aria-hidden="true">
-          <path d="M14 4h30a10 10 0 0 1 10 10v14a10 10 0 0 1-10 10H26l-9 9v-9h-3A10 10 0 0 1 4 28V14A10 10 0 0 1 14 4z" fill="#ffb454"/>
-          <path d="M58 16H36a10 10 0 0 0-10 10v12a10 10 0 0 0 10 10h6l8 7v-7h8a10 10 0 0 0 10-10V26a10 10 0 0 0-10-10z" fill="#8b7cf6"/>
-          <circle cx="38" cy="32" r="3.2" fill="#fff"/>
-          <circle cx="47" cy="32" r="3.2" fill="#fff"/>
-          <circle cx="56" cy="32" r="3.2" fill="#fff"/>
-        </svg>
-        <div class="wordmark">Stran<span>Meet</span></div>
+        <a class="brand-link" href="/">
+          <img class="logo-mark" src="/logo.png" alt="StranMeet logo" width="62" height="47" />
+          <div class="wordmark">Stran<span>Meet</span></div>
+        </a>
       </div>
 
       <h1>Meet someone new,<br />anywhere.</h1>
@@ -170,7 +166,7 @@
       <div class="rules-cta">
       <label class="age-row" id="ageRow">
         <input type="checkbox" id="ageCheck" />
-        <span>I am <strong>18 or older</strong> and I agree to the rules, <button class="inline-link" id="termsLink2" type="button">Terms</button> and <button class="inline-link" id="privacyLink2" type="button">Privacy</button>.</span>
+        <span>I am <strong>18 or older</strong> and I agree to the rules, <a class="inline-link" id="termsLink2" href="/#terms">Terms</a> and <a class="inline-link" id="privacyLink2" href="/#privacy">Privacy</a>.</span>
       </label>
       <div class="turnstile-box"><div id="turnstileWidget"></div></div>
       <p class="start-note" id="rulesNote" role="status"></p>
@@ -254,13 +250,13 @@
     </section>
 
     <footer class="footer">
-      <button class="footer-link" id="aboutLink" type="button">About</button>
+      <a class="footer-link" id="aboutLink" href="/#about">About</a>
       <span>·</span>
-      <button class="footer-link" id="helpLink" type="button">Help</button>
+      <a class="footer-link" id="helpLink" href="/#help">Help</a>
       <span>·</span>
-      <button class="footer-link" id="termsLink" type="button">Terms</button>
+      <a class="footer-link" id="termsLink" href="/#terms">Terms</a>
       <span>·</span>
-      <button class="footer-link" id="privacyLink" type="button">Privacy</button>
+      <a class="footer-link" id="privacyLink" href="/#privacy">Privacy</a>
     </footer>
   </main>
 

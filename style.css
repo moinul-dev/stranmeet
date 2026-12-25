@@ -94,6 +94,8 @@ body {
 
 /* ---------- Landing ---------- */
 .brand-block { margin-bottom: 16px; text-align: center; }
+.brand-link { display: block; text-decoration: none; color: inherit; }
+.brand-link .logo-mark { display: block; margin: 0 auto; }
 .logo-mark { width: 52px; height: auto; }
 .wordmark {
   margin-top: 7px;

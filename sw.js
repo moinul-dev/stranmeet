@@ -1,4 +1,4 @@
-const CACHE = "stranmeet-v1";
+const CACHE = "stranmeet-v2";
 self.addEventListener("install", (e) => { self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((keys) =>

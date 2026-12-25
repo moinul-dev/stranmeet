@@ -666,8 +666,8 @@ els.rulesStart.addEventListener("click", async () => {
   els.rulesNote.textContent = "";
   beginSearch(true);
 });
-$("termsLink2").addEventListener("click", (e) => { e.preventDefault(); $("termsDialog").showModal(); });
-$("privacyLink2").addEventListener("click", (e) => { e.preventDefault(); $("privacyDialog").showModal(); });
+$("termsLink2").addEventListener("click", (e) => { e.preventDefault(); openInfoDialog("terms"); });
+$("privacyLink2").addEventListener("click", (e) => { e.preventDefault(); openInfoDialog("privacy"); });
 
 /* ---- Chat menu ---- */
 els.menuBtn.addEventListener("click", (e) => {
@@ -830,23 +830,42 @@ els.messageInput.addEventListener("input", () => {
   }
 });
 
-/* ---------------- Terms / Privacy dialogs ---------------- */
+/* ---------------- Terms / Privacy dialogs ----------------
+   Footer links are real <a href="/#about"> anchors (crawlable, shareable);
+   JS intercepts them to open the same modals as before, and a shared
+   /#about-style URL opens the matching dialog on load. */
 const termsDialog = $("termsDialog");
 const privacyDialog = $("privacyDialog");
 const aboutDialog = $("aboutDialog");
 const helpDialog = $("helpDialog");
-$("termsLink").addEventListener("click", () => termsDialog.showModal());
-$("privacyLink").addEventListener("click", () => privacyDialog.showModal());
-$("aboutLink").addEventListener("click", () => aboutDialog.showModal());
-$("helpLink").addEventListener("click", () => helpDialog.showModal());
+const infoDialogs = { about: aboutDialog, help: helpDialog, terms: termsDialog, privacy: privacyDialog };
+function openInfoDialog(name) {
+  const dialog = infoDialogs[name];
+  if (!dialog || dialog.open) return;
+  dialog.showModal();
+  history.replaceState(null, "", "/#" + name);
+}
+$("termsLink").addEventListener("click", (e) => { e.preventDefault(); openInfoDialog("terms"); });
+$("privacyLink").addEventListener("click", (e) => { e.preventDefault(); openInfoDialog("privacy"); });
+$("aboutLink").addEventListener("click", (e) => { e.preventDefault(); openInfoDialog("about"); });
+$("helpLink").addEventListener("click", (e) => { e.preventDefault(); openInfoDialog("help"); });
 document.querySelectorAll("[data-close-dialog]").forEach((btn) => {
   btn.addEventListener("click", () => btn.closest("dialog").close());
 });
-[termsDialog, privacyDialog, aboutDialog, helpDialog].forEach((dialog) => {
+Object.entries(infoDialogs).forEach(([name, dialog]) => {
   dialog.addEventListener("click", (e) => {
     if (e.target === dialog) dialog.close();
   });
+  dialog.addEventListener("close", () => {
+    if (location.hash === "#" + name) history.replaceState(null, "", location.pathname + location.search);
+  });
 });
+function openDialogFromHash() {
+  const name = location.hash.replace("#", "");
+  if (infoDialogs[name]) openInfoDialog(name);
+}
+window.addEventListener("hashchange", openDialogFromHash);
+openDialogFromHash();
 
 /* ---------------- Start ---------------- */
 connect(); // connect immediately so the online counter is live
