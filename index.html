@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,8 +11,8 @@
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#17101f" />
   <link rel="apple-touch-icon" href="/icon-192.png" />
-  <link rel="canonical" href="https://stranmeet.pages.dev/" />
-  <meta property="og:url" content="https://stranmeet.pages.dev/" />
+  <link rel="canonical" href="https://stranmeet.moinulstudio.xyz/" />
+  <meta property="og:url" content="https://stranmeet.moinulstudio.xyz/" />
   <meta property="og:site_name" content="StranMeet" />
   <script type="application/ld+json">
   {
@@ -20,7 +20,7 @@
     "@type": "WebApplication",
     "name": "StranMeet",
     "alternateName": "StranMeet — Talk to a Random Stranger",
-    "url": "https://stranmeet.pages.dev/",
+    "url": "https://stranmeet.moinulstudio.xyz/",
     "description": "StranMeet connects you instantly with one random stranger from anywhere in the world. Free anonymous text and video chat, no sign-up, no profile, zero chat history.",
     "applicationCategory": "CommunicationApplication",
     "operatingSystem": "Any",
@@ -30,23 +30,27 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="StranMeet — Talk to a Random Stranger" />
   <meta property="og:description" content="Instant, anonymous 1-on-1 text and video chat with people from all over the world. No sign-up needed." />
-  <meta property="og:image" content="https://stranmeet.pages.dev/og-image.png" />
+  <meta property="og:image" content="https://stranmeet.moinulstudio.xyz/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://stranmeet.pages.dev/og-image.png" />
+  <meta name="twitter:image" content="https://stranmeet.moinulstudio.xyz/og-image.png" />
   <meta name="twitter:title" content="StranMeet — Talk to a Random Stranger" />
   <meta name="twitter:description" content="Instant, anonymous 1-on-1 text and video chat with people from all over the world. No sign-up needed." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2317101f'/%3E%3Crect x='8' y='10' width='34' height='26' rx='9' fill='%23ffb454'/%3E%3Crect x='24' y='26' width='34' height='26' rx='9' fill='%238b7cf6'/%3E%3Ccircle cx='35' cy='39' r='3' fill='white'/%3E%3Ccircle cx='43' cy='39' r='3' fill='white'/%3E%3Ccircle cx='51' cy='39' r='3' fill='white'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>:root{--font-display:"Shippori Mincho B1",Georgia,serif;--font-body:"Zen Kaku Gothic New",system-ui,sans-serif}body{font-family:var(--font-body)}</style>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="top-icons">
     <button class="icon-btn" id="soundToggle" type="button" aria-pressed="true" title="Message sound on/off">
-      <span id="soundIcon">🔊</span>
+      <span id="soundIcon">Sound</span>
     </button>
     <button class="icon-btn" id="themeToggle" type="button" title="Dark or light mode" aria-label="Switch to light mode">
-      <span id="themeIcon">☀️</span>
+      <span id="themeIcon">Theme</span>
     </button>
   </div>
 
@@ -59,6 +63,7 @@
         </a>
       </div>
 
+      <div class="enso" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M82 30 A38 38 0 1 0 88 58" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg></div>
       <h1>Meet someone new,<br />anywhere.</h1>
       <p class="sub">Anonymous text or video chat with a random person worldwide.</p>
 
@@ -68,25 +73,25 @@
       </div>
 
       <button id="startBtn" class="start-row" type="button">
-        <span class="start-pill">Start a chat&nbsp;&nbsp;→</span>
+        <span class="start-bar">Start a chat&nbsp;&nbsp;→</span>
       </button>
       <p class="start-note" id="startNote" role="status"></p>
       <div class="landing-actions">
-        <button id="friendBtn" class="ghost-btn" type="button">👥 Chat with a friend</button>
+        <button id="friendBtn" class="ghost-btn" type="button">Chat with a friend</button>
         <button id="shareBtn" class="ghost-btn" type="button">↗ Share</button>
-        <button id="installBtn" class="ghost-btn hidden" type="button">⬇ Install app</button>
+        <button id="installBtn" class="ghost-btn hidden" type="button">Install app</button>
       </div>
       <p class="start-note" id="friendNote" role="status"></p>
 
-      <div class="badge">
+      <div class="quiet-note">
         <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z" fill="currentColor"/></svg>
         No history saved
       </div>
 
       <ul class="checklist">
-        <li><span class="check">✓</span> No account needed</li>
-        <li><span class="check">✓</span> Text or video — your choice</li>
-        <li><span class="check">✓</span> Leave anytime</li>
+        <li><span class="check">—</span> No account needed</li>
+        <li><span class="check">—</span> Text or video — your choice</li>
+        <li><span class="check">—</span> Leave anytime</li>
       </ul>
 
       <button id="interestsToggle" class="interests-toggle" type="button">+ Add interests (optional)</button>
@@ -110,21 +115,21 @@
         <h2>Before you start</h2>
       </div>
       <div class="rules-card">
-        <div class="rule-row"><span class="rule-tag">18+</span><p>Adults only. Under 18? Leave now — no exceptions.</p></div>
-        <div class="rule-row"><span class="rule-tag">RESPECT</span><p>No insults, hate, threats or rude gestures.</p></div>
-        <div class="rule-row"><span class="rule-tag">CLEAN</span><p>No nudity, underwear or sexual talk. Dress normally, face visible.</p></div>
-        <div class="rule-row"><span class="rule-tag">REAL</span><p>Show yourself live — no screens, photos, masks or fake video.</p></div>
-        <div class="rule-row"><span class="rule-tag">PRIVATE</span><p>Never share phone, links or social accounts. They are blocked.</p></div>
-        <div class="rule-row"><span class="rule-tag">NO SPAM</span><p>No ads, selling, scams, bots or anything illegal.</p></div>
-        <div class="rule-row"><span class="rule-tag">BAN</span><p>Many reports in a short time = automatic ban.</p></div>
-        <div class="rule-row"><span class="rule-tag">REPORT</span><p>Report rule-breakers instead of answering back.</p></div>
+        <div class="rule-row rule-row--1"><span class="rule-tag tag-a">18+</span><p>Adults only. Under 18? Leave now — no exceptions.</p></div>
+        <div class="rule-row rule-row--2"><span class="rule-tag tag-b">RESPECT</span><p>No insults, hate, threats or rude gestures.</p></div>
+        <div class="rule-row rule-row--3"><span class="rule-tag tag-c">CLEAN</span><p>No nudity, underwear or sexual talk. Dress normally, face visible.</p></div>
+        <div class="rule-row rule-row--4"><span class="rule-tag tag-a">REAL</span><p>Show yourself live — no screens, photos, masks or fake video.</p></div>
+        <div class="rule-row rule-row--5"><span class="rule-tag tag-b">PRIVATE</span><p>Never share phone, links or social accounts. They are blocked.</p></div>
+        <div class="rule-row rule-row--6"><span class="rule-tag tag-c">NO SPAM</span><p>No ads, selling, scams, bots or anything illegal.</p></div>
+        <div class="rule-row rule-row--7"><span class="rule-tag tag-a">BAN</span><p>Many reports in a short time = automatic ban.</p></div>
+        <div class="rule-row rule-row--8"><span class="rule-tag tag-b">REPORT</span><p>Report rule-breakers instead of answering back.</p></div>
       </div>
       <p class="rules-note">Chats are not saved. When a chat ends, it is gone.</p>
       <div class="rules-card">
         <p class="rules-label">How do you want to chat?</p>
         <div class="scope-row">
-          <button id="modeText" class="scope-btn selected" type="button">💬 Text chat</button>
-          <button id="modeVideo" class="scope-btn" type="button">📹 Video chat</button>
+          <button id="modeText" class="scope-btn selected" type="button">Text chat</button>
+          <button id="modeVideo" class="scope-btn" type="button">Video chat</button>
         </div>
         <div id="previewWrap" class="preview-wrap hidden">
           <video id="previewVideo" autoplay playsinline muted></video>
@@ -132,22 +137,22 @@
         </div>
         <p class="rules-label" style="margin-top:14px">Who do you want to meet?</p>
         <div class="scope-row">
-          <button id="scopeWorld" class="scope-btn selected" type="button">🌍 Worldwide</button>
-          <button id="scopeBd" class="scope-btn" type="button">🇧🇩 Bangladesh only</button>
+          <button id="scopeWorld" class="scope-btn selected" type="button">Worldwide</button>
+          <button id="scopeBd" class="scope-btn" type="button">Bangladesh only</button>
         </div>
         <div class="pref-row">
           <select id="countrySelect" class="pref-select" aria-label="Country">
-            <option value="">🌍 Any country</option><option value="BD">🇧🇩 Bangladesh</option>
-            <option value="IN">🇮🇳 India</option><option value="PK">🇵🇰 Pakistan</option>
-            <option value="US">🇺🇸 USA</option><option value="GB">🇬🇧 UK</option>
-            <option value="SA">🇸🇦 Saudi Arabia</option><option value="AE">🇦🇪 UAE</option>
-            <option value="MY">🇲🇾 Malaysia</option><option value="ID">🇮🇩 Indonesia</option>
-            <option value="PH">🇵🇭 Philippines</option><option value="NP">🇳🇵 Nepal</option>
-            <option value="LK">🇱🇰 Sri Lanka</option><option value="EG">🇪🇬 Egypt</option>
-            <option value="TR">🇹🇷 Türkiye</option><option value="BR">🇧🇷 Brazil</option>
+            <option value="">Any country</option><option value="BD">Bangladesh</option>
+            <option value="IN">India</option><option value="PK">Pakistan</option>
+            <option value="US">USA</option><option value="GB">UK</option>
+            <option value="SA">Saudi Arabia</option><option value="AE">UAE</option>
+            <option value="MY">Malaysia</option><option value="ID">Indonesia</option>
+            <option value="PH">Philippines</option><option value="NP">Nepal</option>
+            <option value="LK">Sri Lanka</option><option value="EG">Egypt</option>
+            <option value="TR">Türkiye</option><option value="BR">Brazil</option>
           </select>
           <select id="languageSelect" class="pref-select" aria-label="Language">
-            <option value="">🗣 Any language</option><option value="bn">বাংলা</option>
+            <option value="">Any language</option><option value="bn">বাংলা</option>
             <option value="en">English</option><option value="hi">हिन्दी</option>
             <option value="ur">اردو</option><option value="ar">العربية</option>
             <option value="es">Español</option><option value="pt">Português</option>
@@ -155,10 +160,10 @@
         </div>
         <p class="rules-label" style="margin-top:12px">Match by interests <span class="optional">(optional)</span></p>
         <div class="chip-row" id="chipRow">
-          <button class="chip" type="button">gaming</button><button class="chip" type="button">music</button>
-          <button class="chip" type="button">football</button><button class="chip" type="button">movies</button>
-          <button class="chip" type="button">anime</button><button class="chip" type="button">travel</button>
-          <button class="chip" type="button">food</button><button class="chip" type="button">study</button>
+          <button class="chip chip-a" type="button">gaming</button><button class="chip chip-b" type="button">music</button>
+          <button class="chip chip-c" type="button">football</button><button class="chip chip-a" type="button">movies</button>
+          <button class="chip chip-b" type="button">anime</button><button class="chip chip-c" type="button">travel</button>
+          <button class="chip chip-a" type="button">food</button><button class="chip chip-b" type="button">study</button>
         </div>
         <input id="rulesInterests" class="text-input" type="text" maxlength="120" autocomplete="off"
           placeholder="gaming, music, movies" aria-label="Your interests, separated by commas" />
@@ -207,9 +212,9 @@
           <p class="blur-wait hidden" id="blurWait">Waiting for the stranger to agree…</p>
         </div>
         <div class="video-controls">
-          <button id="micBtn" type="button" title="Mute microphone">🎤</button>
-          <button id="camBtn" type="button" title="Turn camera off">📹</button>
-          <button id="flipBtn" type="button" title="Flip camera">🔄</button>
+          <button id="micBtn" type="button" title="Mute microphone">Mic</button>
+          <button id="camBtn" type="button" title="Turn camera off">Cam</button>
+          <button id="flipBtn" type="button" title="Flip camera">Flip</button>
         </div>
       </div>
 
@@ -231,12 +236,12 @@
           <button id="endedHomeBtn" class="ended-home" type="button">Home</button>
           <button id="findNewBtn" class="ended-new" type="button">New chat</button>
         </div>
-        <button id="saveChatBtn" class="save-chat-btn" type="button">🔖&nbsp; Save chat on this device</button>
+        <button id="saveChatBtn" class="save-chat-btn" type="button">Save chat on this device</button>
       </div>
 
       <form id="composer" class="composer" autocomplete="off">
         <button id="nextBtn" class="control-btn next" type="button" title="Next stranger (or press Esc twice)">Next ⏭</button>
-        <button id="emojiBtn" class="control-btn" type="button" title="Emoji">😊</button>
+        <button id="emojiBtn" class="control-btn" type="button" title="Emoji">Emoji</button>
         <input id="messageInput" class="message-input" type="text" maxlength="1000"
           placeholder="Type a message" aria-label="Type a message" disabled />
         <button id="sendBtn" class="send-circle" type="submit" disabled aria-label="Send">➤</button>
@@ -260,7 +265,7 @@
     </footer>
   </main>
 
-  <dialog id="reportDialog" class="modal">
+  <dialog id="reportDialog" class="modal modal--report">
     <h2 tabindex="-1" autofocus>Report stranger</h2>
     <p>Why are you reporting this person?</p>
     <div class="report-reasons">
@@ -274,7 +279,7 @@
     <button class="modal-btn" data-close-dialog type="button">Cancel</button>
   </dialog>
 
-  <dialog id="aboutDialog" class="modal">
+  <dialog id="aboutDialog" class="modal modal--about">
     <h2 tabindex="-1" autofocus>About StranMeet</h2>
     <p>StranMeet is a free, anonymous text and video chat that pairs you with one random stranger from anywhere in the world.</p>
     <ul>
@@ -286,7 +291,7 @@
     <button class="modal-btn" data-close-dialog type="button">Close</button>
   </dialog>
 
-  <dialog id="helpDialog" class="modal">
+  <dialog id="helpDialog" class="modal modal--help">
     <h2 tabindex="-1" autofocus>Help</h2>
     <ul>
       <li><strong>How do I start?</strong> Press “Start chatting” and we connect you with a random stranger.</li>
@@ -298,7 +303,7 @@
     <button class="modal-btn" data-close-dialog type="button">Close</button>
   </dialog>
 
-  <dialog id="termsDialog" class="modal">
+  <dialog id="termsDialog" class="modal modal--terms">
     <h2 tabindex="-1" autofocus>Terms of use</h2>
     <p>StranMeet is a free, anonymous text and video chat that pairs you with a random stranger. By using it you agree that:</p>
     <ul>
@@ -316,7 +321,7 @@
     <button class="modal-btn" data-close-dialog type="button">I understand</button>
   </dialog>
 
-  <dialog id="privacyDialog" class="modal">
+  <dialog id="privacyDialog" class="modal modal--privacy">
     <h2 tabindex="-1" autofocus>Privacy</h2>
     <ul>
       <li>No account is created and no profile is stored.</li>

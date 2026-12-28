@@ -120,16 +120,16 @@ const originalTitle = document.title;
 let soundOn = localStorage.getItem("stranmeet-sound") !== "off";
 let audioCtx = null;
 function paintSound() {
-  els.soundIcon.textContent = soundOn ? "🔊" : "🔇";
+  els.soundIcon.textContent = soundOn ? "Sound" : "Muted";
   els.soundToggle.setAttribute("aria-pressed", String(soundOn));
 }
 paintSound();
 
 /* Theme preference (stored only on this device) */
-let theme = localStorage.getItem("stranmeet-theme") === "light" ? "light" : "dark";
+let theme = localStorage.getItem("stranmeet-theme"); if (theme !== "light" && theme !== "dark") theme = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
 function paintTheme() {
   document.documentElement.dataset.theme = theme;
-  els.themeIcon.textContent = theme === "light" ? "🌙" : "☀️";
+  els.themeIcon.textContent = theme === "light" ? "Dark" : "Light";
   els.themeToggle.setAttribute("aria-label", theme === "light" ? "Switch to dark mode" : "Switch to light mode");
 }
 paintTheme();
@@ -899,7 +899,7 @@ if (roomCode) {
 
 // Share
 els.shareBtn.addEventListener("click", async () => {
-  const data = { title: "StranMeet", text: "Talk to a random stranger — free anonymous text & video chat!", url: "https://stranmeet.pages.dev" };
+  const data = { title: "StranMeet", text: "Talk to a random stranger — free anonymous text & video chat!", url: "https://stranmeet.moinulstudio.xyz" };
   if (navigator.share) { try { await navigator.share(data); } catch (_) {} }
   else {
     try { await navigator.clipboard.writeText(data.url); els.friendNote.textContent = "Link copied — share it anywhere!"; } catch (_) {}
